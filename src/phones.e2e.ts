@@ -37,6 +37,8 @@ async function expectFullyShown(page: Page, selector: string) {
 
 /** Checks that the header holds its title and buttons, that they all show, and that nothing covers them. */
 async function expectClearHeader(page: Page) {
+  // On a slow machine the page can finish loading before the app has drawn anything.
+  await expect(page.locator('.header')).toBeVisible()
   const found = await page.evaluate(() => {
     const header = document.querySelector('.header') as HTMLElement
     const edge = header.getBoundingClientRect()
