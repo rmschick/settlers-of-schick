@@ -112,7 +112,8 @@ test.describe('history track', () => {
     await expect.poll(() => position(page)).toBe(0)
 
     await page.locator('.strip').focus()
-    await page.keyboard.press('ArrowLeft')
+    // Held for a moment, as a finger does. WebKit doesn't scroll for a press that ends at once.
+    await page.keyboard.press('ArrowLeft', { delay: 100 })
     await expect.poll(() => position(page)).toBeLessThan(0)
 
     await rollButton(page).click()

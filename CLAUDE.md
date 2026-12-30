@@ -12,7 +12,7 @@ A dice app for one family's Catan: Cities & Knights nights, replacing the yellow
 
 - `npm install`: install the dependencies.
 - `npm run dev`: open the app locally.
-- `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:browser`: the checks CI runs. Browser tests need Chrome.
+- `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:browser`: the checks CI runs. Browser tests need Chrome, and WebKit from `npx playwright install webkit`.
 - `npm run check`: all of them in order.
 - `npm run preview`: serve the production build.
 
