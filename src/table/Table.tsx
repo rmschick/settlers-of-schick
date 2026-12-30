@@ -1,0 +1,44 @@
+import { resultText, shipText } from '../game/text'
+import { voyage } from '../game/voyage'
+import type { GameControls } from '../useGame'
+import { HistoryTrack } from './HistoryTrack'
+import { SeaMap } from './SeaMap'
+import { Tray } from './Tray'
+import './table.css'
+
+/** The main screen: map, dice, result, buttons and earlier rolls. */
+export function Table({ game, spin, roll, undo }: GameControls) {
+  const { history } = game
+  const last = history.at(-1)
+  const { headline, detail } = spin ? { headline: 'Rolling', detail: '' } : resultText(history)
+  const announcement = spin || !last ? '' : `Total ${last[0] + last[1]}. ${headline}. ${detail}`
+
+  return (
+    <>
+      <SeaMap history={history} />
+      <main className="play">
+        <Tray last={last} rolls={history.length} spin={spin} />
+        <div className="controls">
+          <div className="result">
+            <h2>{headline}</h2>
+            <p>{detail}</p>
+          </div>
+          <div className="buttons">
+            <button type="button" className="button-roll" onClick={roll}>
+              Roll
+            </button>
+            <button type="button" className="button-undo" onClick={undo}>
+              Undo
+            </button>
+          </div>
+          <div className="ships-left">{shipText(voyage(history))}</div>
+          {/* Read out once the dice settle, instead of every number they pass through. */}
+          <p role="status" className="visually-hidden">
+            {announcement}
+          </p>
+        </div>
+      </main>
+      <HistoryTrack history={history} />
+    </>
+  )
+}

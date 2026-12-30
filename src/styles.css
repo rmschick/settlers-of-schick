@@ -1,24 +1,77 @@
+:root {
+  --title-font: Cinzel, Georgia, serif;
+  --text-font: 'Alegreya Sans', 'Segoe UI', sans-serif;
+  --cream: #f6ecd9;
+  --sand: #e4d3b6;
+}
+
 body {
   margin: 0;
 }
 
-.placeholder {
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #ffd98a;
+  outline-offset: 3px;
+}
+
+.app {
+  position: relative;
   min-height: 100vh;
   box-sizing: border-box;
-  padding: 24px;
-  display: grid;
-  place-content: center;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: linear-gradient(170deg, #4a2d1a, #2c190e 60%, #1f110a);
-  color: #f6ecd9;
-  font-family: 'Alegreya Sans', 'Segoe UI', sans-serif;
+  color: var(--cream);
+  font-family: var(--text-font);
   font-size: 19px;
   line-height: 1.35;
 }
 
-.placeholder h1 {
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 68px;
+  box-sizing: border-box;
+  padding: 12px clamp(16px, 3vw, 40px);
+}
+
+.header h1 {
   margin: 0;
-  font-family: Cinzel, Georgia, serif;
+  flex: 1 1 200px;
+  font-family: var(--title-font);
+  font-weight: 700;
   font-size: 27px;
   line-height: 1.1;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
