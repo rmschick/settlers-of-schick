@@ -1,11 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { newGame } from '../game/game'
 import type { Face, Game, Roll } from '../game/types'
-import { KEY, openWith, rollButton } from './e2e-helpers'
-
-/** The game in the browser's storage. */
-const savedGame = (page: Page): Promise<Game> =>
-  page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null') as Game, KEY)
+import { openWith, rollButton, savedGame } from '../e2e-helpers'
 
 /** A game with these rolls behind it, and the next roll already decided. */
 const gameWith = (history: Roll[], [yellow, red, face]: Roll): Game => ({
