@@ -54,7 +54,7 @@ async function expectReadable(page: Page) {
   expect(smallest.text).toBeGreaterThanOrEqual(16)
 }
 
-for (const [width, height] of [[1280, 585], [1366, 650], [1536, 730], [1280, 720], [1920, 950]] as const) {
+for (const [width, height] of [[1280, 585], [1366, 650], [1536, 730], [1280, 720], [1920, 950], [1920, 1080]] as const) {
   test(`the whole table fits at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openWith(page, LONGEST)
@@ -93,4 +93,21 @@ test('keeps the approved sizes when there is enough height', async ({ page }) =>
   expect(await height('.total')).toBe(160)
   expect(await height('.die-red')).toBe(136)
   expect(await height('.button-roll')).toBe(76)
+})
+
+test('the table grows on a large window, and the map keeps to about a third', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await openWith(page, LONGEST)
+  const size = (part: string) =>
+    page.locator(part).evaluate((el) => ({
+      height: (el as HTMLElement).offsetHeight,
+      text: parseFloat(getComputedStyle(el).fontSize),
+    }))
+  expect((await size('.die-red')).height).toBeGreaterThan(170)
+  expect((await size('.total')).height).toBeGreaterThan(200)
+  expect((await size('.button-roll')).height).toBeGreaterThan(90)
+  expect((await size('.result p')).text).toBeGreaterThan(24)
+  const map = (await size('.map')).height / 1080
+  expect(map).toBeGreaterThan(0.3)
+  expect(map).toBeLessThan(0.36)
 })
