@@ -28,7 +28,7 @@ export const SeaMap = memo(function SeaMap({ history }: { history: Roll[] }) {
       <Tiles />
       <svg className="map-ship" role="img" aria-label={shipText(current)} viewBox="0 0 1280 300">
         <MapPaints />
-        <rect className="fade" width="1280" height="300" fill="url(#dread)" style={{ opacity: DREAD[space] }} />
+        <rect className="fade" x="-2300" y="-40" width="5880" height="380" fill="url(#dread)" style={{ opacity: DREAD[space] }} />
         <g className="fade" style={{ opacity: space >= TORCH_SPACE ? 1 : 0 }}>
           {TORCHES.map(([x, y]) => (
             <g key={`${x} ${y}`} transform={`translate(${x} ${y})`}>
@@ -197,7 +197,7 @@ function MapPaints() {
         <stop offset="0.5" stopColor="#d9c69d" />
         <stop offset="1" stopColor="#a48f68" />
       </linearGradient>
-      <linearGradient id="dread" x1="0" y1="0" x2="1" y2="0">
+      <linearGradient id="dread" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1280" y2="0">
         <stop offset="0" stopColor="#0b0408" />
         <stop offset="0.75" stopColor="#2a0a0c" />
         <stop offset="1" stopColor="#2a0a0c" stopOpacity="0.5" />

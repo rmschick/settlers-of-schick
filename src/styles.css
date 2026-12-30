@@ -1,3 +1,5 @@
+@import './sizes.css';
+
 :root {
   --title-font: Cinzel, Georgia, serif;
   --text-font: 'Alegreya Sans', 'Segoe UI', sans-serif;
@@ -20,7 +22,9 @@ button {
 
 .app {
   position: relative;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100svh;
+  min-height: min-content;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -45,9 +49,10 @@ button {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  min-height: 68px;
+  /* Room for the 44px buttons. */
+  min-height: calc(44px + 2 * var(--bar-pad));
   box-sizing: border-box;
-  padding: 12px clamp(16px, 3vw, 40px);
+  padding: var(--bar-pad) clamp(16px, 3vw, 40px);
 }
 
 .header h1 {
@@ -55,7 +60,7 @@ button {
   flex: 1 1 200px;
   font-family: var(--title-font);
   font-weight: 700;
-  font-size: 27px;
+  font-size: var(--title-size);
   line-height: 1.1;
 }
 

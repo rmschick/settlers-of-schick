@@ -1,0 +1,66 @@
+/*
+ * Sizes that depend on the window's height as well as its width.
+ *
+ * The map gives up height first, down to --map-min. That happens in table.css, through flex.
+ * Then --room runs out, which shrinks spacing and text a little.
+ * Last, --tight runs out, which shrinks the total and dice.
+ * With enough height, every size is the one from the approved prototype.
+ */
+
+/* Stacked: phones and tall, narrow windows. */
+.app {
+  --room: clamp(0px, 100svh - 700px, 130px);
+  --tight: clamp(0px, 100svh - 540px, 100px);
+
+  --map-full: calc(100vw * 300 / 1280);
+  --map-min: min(var(--map-full), 60px + var(--tight) * 0.2 + var(--room) * 1.2);
+  --play-wrap: wrap;
+
+  --bar-pad: calc(8px + var(--room) * 0.0308);
+  --play-pad: calc(10px + var(--room) * 0.1385);
+  --stack-gap: calc(10px + var(--room) * 0.1077);
+  --tray-pad: min(clamp(10px, 1.4vw, 18px), 8px + var(--room) * 0.0769);
+  --felt-pad: min(clamp(22px, 3vw, 44px), 8px + var(--tight) * 0.04 + var(--room) * 0.2462);
+  --felt-gap: calc(6px + var(--tight) * 0.04 + var(--room) * 0.0615);
+  --control-gap: calc(8px + var(--room) * 0.0769);
+
+  --title-size: 27px;
+  --headline-size: calc(22px + var(--tight) * 0.02 + var(--room) * 0.0308);
+  --detail-gap: calc(4px + var(--room) * 0.0308);
+  --detail-size: calc(17px + var(--tight) * 0.01 + var(--room) * 0.0154);
+  --result-height: calc(98px + var(--tight) * 0.07 + var(--room) * 0.1308);
+  --button-height: calc(52px + var(--tight) * 0.1 + var(--room) * 0.1077);
+
+  --die-size: min(clamp(84px, 10.6vw, 140px), 72px + var(--tight) * 0.12 + var(--room) * 0.4308);
+  --total-size: min(clamp(104px, 12.5vw, 164px), 64px + var(--tight) * 0.24 + var(--room) * 0.5846);
+  --total-width: clamp(120px, 15vw, 190px);
+}
+
+/* Side by side: laptop and desktop windows, and phones on their side. */
+@media (min-width: 640px) and (min-aspect-ratio: 4/5) {
+  .app {
+    --room: clamp(0px, 100svh - 510px, 130px);
+    --tight: clamp(0px, 100svh - 380px, 130px);
+
+    --map-min: min(var(--map-full), 40px + var(--tight) * 0.35);
+    --play-wrap: nowrap;
+
+    --bar-pad: calc(6px + var(--room) * 0.0462);
+    --play-pad: calc(6px + var(--tight) * 0.0308 + var(--room) * 0.1385);
+    --tray-pad: min(clamp(10px, 1.4vw, 18px), 10px + var(--room) * 0.0615);
+    --felt-pad: min(clamp(22px, 3vw, 44px), 14px + var(--room) * 0.2308);
+    --felt-gap: min(18px, 2.2vw);
+    --control-gap: calc(8px + var(--room) * 0.0769);
+
+    --title-size: min(27px, 3.4vw);
+    --headline-size: calc(20px + var(--tight) * 0.0154 + var(--room) * 0.0462);
+    --detail-gap: calc(4px + var(--room) * 0.0308);
+    --detail-size: calc(16px + var(--tight) * 0.0077 + var(--room) * 0.0231);
+    --result-height: calc(92px + var(--tight) * 0.0615 + var(--room) * 0.1692);
+    --button-height: calc(48px + var(--tight) * 0.0615 + var(--room) * 0.1538);
+
+    --die-size: min(clamp(60px, 10.6vw, 140px), 84px + var(--tight) * 0.4308);
+    --total-size: min(clamp(76px, 12.5vw, 164px), 90px + var(--tight) * 0.5692);
+    --total-width: clamp(90px, 15vw, 190px);
+  }
+}
