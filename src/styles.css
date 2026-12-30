@@ -64,6 +64,22 @@ button {
   line-height: 1.1;
 }
 
+.header-button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #8a6a47;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--cream);
+  font: 700 17px var(--text-font);
+}
+
+.header-button[aria-pressed='true'] {
+  border-color: var(--cream);
+  background: var(--cream);
+  color: #2c190e;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

@@ -1,17 +1,47 @@
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { NewGame } from './newgame/NewGame'
 import { Table } from './table/Table'
 import { useGame } from './useGame'
 
+type Screen = 'table' | 'new-game'
+
 /** The whole app: the wooden table top, the header and the current screen. */
 export function App() {
-  const controls = useGame()
+  const { game, spin, roll, undo, start } = useGame()
+  const [screen, setScreen] = useState<Screen>('table')
+  const headline = useRef<HTMLHeadingElement>(null)
+
+  const startGame = (nums: number[], evenShip: boolean) => {
+    start(nums, evenShip)
+    // The Start button is about to disappear, so keyboard focus moves to the table's headline.
+    flushSync(() => setScreen('table'))
+    headline.current?.focus()
+  }
+
   return (
     <div className="app">
       <WoodGrain />
       <header className="header">
         <h1>Settlers of Schick</h1>
+        <ScreenButton label="Table" on={screen === 'table'} onClick={() => setScreen('table')} />
+        <ScreenButton label="New game" on={screen === 'new-game'} onClick={() => setScreen('new-game')} />
       </header>
-      <Table {...controls} />
+      {screen === 'table' ? (
+        <Table game={game} spin={spin} roll={roll} undo={undo} headlineRef={headline} />
+      ) : (
+        <NewGame nums={game.nums} evenShip={game.evenShip} onStart={startGame} />
+      )}
     </div>
+  )
+}
+
+/** A header button that opens a screen. */
+function ScreenButton({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className="header-button" aria-pressed={on} onClick={onClick}>
+      {label}
+    </button>
   )
 }
 
