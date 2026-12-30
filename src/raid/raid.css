@@ -1,4 +1,5 @@
-/* The full-screen raid. Timing and keyframes are copied from the prototype. */
+/* The full-screen raid. Timing and keyframes are copied from the prototype, except the slower shakes
+   and the ship, which starts closer and fades in. */
 
 .raid {
   position: fixed;
@@ -129,7 +130,8 @@
 }
 
 .raid-run .raid-push { animation: push 10.5s ease-in both; }
-.raid-run .raid-shake { animation: quake 0.35s 3s 3, quake 0.3s 6.3s 5; }
+/* A faster shake, or a longer sail in, flashes enough to risk a seizure (WCAG 2.3.1). flashes.e2e.ts measures it. */
+.raid-run .raid-shake { animation: quake 0.95s 3s 1, quake 0.95s 6.3s 2; }
 .raid-run .raid-flash { animation: flash 0.6s 3s, flash 0.9s 6.3s; }
 .raid-run .raid-title { animation: boom 0.7s 0.9s ease-out backwards; }
 .raid-run .raid-sail { animation: sail 3.1s cubic-bezier(0.2, 0.55, 0.4, 1) backwards; }
@@ -153,7 +155,7 @@
 @keyframes run13{0%{transform:translate(42px,150px) scale(1.08)}35%{transform:translate(80px,190px) scale(1.05)}}
 @keyframes run14{0%{transform:translate(-42px,152px) scale(1.08)}35%{transform:translate(80px,194px) scale(1.05)}}
 @keyframes run15{0%{transform:translate(18px,150px) scale(1.08)}35%{transform:translate(80px,186px) scale(1.05)}}
-@keyframes sail{from{transform:translate(-900px,0)}}
+@keyframes sail{from{transform:translate(-450px,0);opacity:0}}
 @keyframes far{from{transform:translateX(-120px)}}
 @keyframes bob{from{transform:rotate(-1.6deg)}to{transform:rotate(1.4deg)}}
 @keyframes shotx{0%{transform:translateX(-470px);opacity:0}2%{opacity:1}}

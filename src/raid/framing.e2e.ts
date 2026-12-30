@@ -101,7 +101,7 @@ test('no edge of the raid ever shows', async ({ page }) => {
   for (const [width, height] of [...SIZES, [1280, 860], [3440, 1000], [2560, 520], [320, 900]] as const) {
     await openRaid(page, width, height)
     // Sailing in, both crashes in the middle of a shake, and the end of the zoom.
-    for (const seconds of [0.1, 1.5, 3.07, 3.14, 6.36, 6.42, 10.45]) {
+    for (const seconds of [0.1, 1.5, 3.18, 3.36, 6.48, 6.66, 10.45]) {
       await holdAt(page, seconds)
       const { sky, sea, sand } = await measure(page)
       for (const part of [sky, sea]) {
