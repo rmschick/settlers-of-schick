@@ -15,6 +15,9 @@ const test = base.extend<{ site: Awaited<ReturnType<typeof startSite>> }>({
   },
 })
 
+/** Skips a test outside Chrome, for the few that use its developer tools. */
+const needsChrome = (browserName: string, why: string) => test.skip(browserName !== 'chromium', why)
+
 /** Waits until the app is saved on the device. */
 const saved = (page: Page) => page.evaluate(async () => void (await navigator.serviceWorker.ready))
 
@@ -43,7 +46,8 @@ const ALL_FONTS = [
 const store = (page: Page, key: string, value: string) =>
   page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, value] as const)
 
-test('acceptance 9: the browser finds everything it needs to install the app', async ({ page, site }) => {
+test('acceptance 9: the browser finds everything it needs to install the app', async ({ page, site, browserName }) => {
+  needsChrome(browserName, 'Only Chrome can report whether it would offer to install the app.')
   await page.goto(site.url)
   await saved(page)
   const devtools = await page.context().newCDPSession(page)
@@ -82,7 +86,8 @@ test('acceptance 9: the browser finds everything it needs to install the app', a
   expect(site.missing).toEqual([])
 })
 
-test('acceptance 9: after one visit, everything works with the network off', async ({ page, context, site }) => {
+test('acceptance 9: after one visit, everything works with the network off', async ({ page, context, site, browserName }) => {
+  needsChrome(browserName, 'Only Chrome lets a test clear its ordinary cache and keep the saved app.')
   const errors = watchErrors(context)
   await listen(page)
   await page.goto(site.url)

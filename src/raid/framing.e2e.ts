@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { gameWith, openWith, ships } from '../e2e-helpers'
+import { gameWith, openWith, PHONES, ships } from '../e2e-helpers'
 
 const SIZES = [[1280, 585], [1366, 650], [1536, 730], [1920, 1080], [390, 844], [844, 390]] as const
 
@@ -59,7 +59,7 @@ const measure = (page: Page) =>
 type Box = { left: number; right: number; top: number; bottom: number }
 const overlap = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
 
-for (const [width, height] of SIZES) {
+for (const [width, height] of [...SIZES, ...PHONES]) {
   test(`the raid shows everything at ${width} x ${height}`, async ({ page }) => {
     await openRaid(page, width, height)
     // Near the end, then at the very end of the slow zoom.

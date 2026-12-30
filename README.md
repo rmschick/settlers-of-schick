@@ -47,7 +47,8 @@ Needs Node 24 or newer.
 npm install
 npm run dev     # open the app locally
 npm test        # unit tests
-npm run test:browser   # browser tests, using your installed Chrome
+npx playwright install webkit   # once, before the browser tests
+npm run test:browser   # browser tests, in your installed Chrome and in WebKit, Safari's engine
 npm run check   # lint, types, both kinds of tests and a production build
 ```
 

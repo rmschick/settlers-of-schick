@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { newGame } from '../game/game'
 import type { Game } from '../game/types'
-import { openWith, rollButton, savedGame } from '../e2e-helpers'
+import { openWith, rollButton, savedGame, tabKey } from '../e2e-helpers'
 
 const PLAYED: Game = { ...newGame(), history: [[5, 3, 'politics'], [2, 2, 'ship'], [6, 1, 'trade']] }
 
@@ -76,18 +76,18 @@ test('a roll still tumbling does not land in the new game', async ({ page }) => 
   expect(await savedGame(page)).toEqual(newGame())
 })
 
-test('works by keyboard alone', async ({ page }) => {
+test('works by keyboard alone', async ({ page, browserName }) => {
   await openWith(page, newGame())
   await openScreen(page)
   // Past the sound switch, then onto the first tile.
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
+  await page.keyboard.press(tabKey(browserName))
   await expect(tile(page, 3)).toBeFocused()
   await page.keyboard.press('Space')
   await expect(tile(page, 3)).toHaveAccessibleName('3, out of play')
   await shipOption(page).focus()
   await page.keyboard.press('Space')
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(startButton(page)).toBeFocused()
   await page.keyboard.press('Enter')
   const { nums, evenShip, history } = await savedGame(page)
