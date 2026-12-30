@@ -1,19 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 import { newGame } from '../game/game'
 import type { Face, Game, Roll } from '../game/types'
-
-const KEY = 'settlers-of-schick'
+import { KEY, openWith, rollButton } from './e2e-helpers'
 
 /** The game in the browser's storage. */
 const savedGame = (page: Page): Promise<Game> =>
   page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null') as Game, KEY)
-
-/** Opens the app on a given game. */
-async function openWith(page: Page, game: Game) {
-  await page.goto('/')
-  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [KEY, JSON.stringify(game)] as const)
-  await page.reload()
-}
 
 /** A game with these rolls behind it, and the next roll already decided. */
 const gameWith = (history: Roll[], [yellow, red, face]: Roll): Game => ({
@@ -26,7 +18,6 @@ const gameWith = (history: Roll[], [yellow, red, face]: Roll): Game => ({
 const rolls = (faces: Face[]): Roll[] => faces.map((face, i) => [1 + (i % 6), 4, face])
 const ships = (count: number) => rolls(Array.from({ length: count }, () => 'ship' as const))
 
-const rollButton = (page: Page) => page.getByRole('button', { name: 'Roll', exact: true })
 const headline = (page: Page) => page.getByRole('heading', { level: 2 })
 const stops = (page: Page) => page.getByRole('group', { name: /Earlier rolls/ }).getByRole('img')
 
@@ -163,12 +154,4 @@ test('keeps playing when storage is blocked', async ({ page }) => {
   await expect(headline(page)).not.toHaveText(/Rolling|Ready/)
   await rollButton(page).click()
   await expect(stops(page)).toHaveCount(1)
-})
-
-test('fits a laptop and a phone', async ({ page }) => {
-  await openWith(page, { ...newGame(), history: ships(20) })
-  await expect(rollButton(page)).toBeInViewport({ ratio: 1 })
-  await page.setViewportSize({ width: 390, height: 844 })
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
-  await expect(rollButton(page)).toBeInViewport({ ratio: 1 })
 })
