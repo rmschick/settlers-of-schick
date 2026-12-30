@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Game table, version 4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<style>
+body{margin:0}
+@keyframes sway{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@keyframes hop{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+@keyframes run0{0%{transform:translate(36px,152px) scale(1.08)}35%{transform:translate(80px,186px) scale(1.05)}}
+@keyframes run1{0%{transform:translate(-36px,150px) scale(1.08)}35%{transform:translate(80px,190px) scale(1.05)}}
+@keyframes run2{0%{transform:translate(12px,152px) scale(1.08)}35%{transform:translate(80px,194px) scale(1.05)}}
+@keyframes run3{0%{transform:translate(-12px,150px) scale(1.08)}35%{transform:translate(80px,186px) scale(1.05)}}
+@keyframes run4{0%{transform:translate(49px,152px) scale(1.08)}35%{transform:translate(80px,190px) scale(1.05)}}
+@keyframes run5{0%{transform:translate(-48px,150px) scale(1.08)}35%{transform:translate(80px,194px) scale(1.05)}}
+@keyframes run6{0%{transform:translate(24px,152px) scale(1.08)}35%{transform:translate(80px,186px) scale(1.05)}}
+@keyframes run7{0%{transform:translate(-24px,150px) scale(1.08)}35%{transform:translate(80px,190px) scale(1.05)}}
+@keyframes run8{0%{transform:translate(0px,152px) scale(1.08)}35%{transform:translate(80px,194px) scale(1.05)}}
+@keyframes run9{0%{transform:translate(30px,150px) scale(1.08)}35%{transform:translate(80px,186px) scale(1.05)}}
+@keyframes run10{0%{transform:translate(-30px,152px) scale(1.08)}35%{transform:translate(80px,190px) scale(1.05)}}
+@keyframes run11{0%{transform:translate(6px,150px) scale(1.08)}35%{transform:translate(80px,194px) scale(1.05)}}
+@keyframes run12{0%{transform:translate(-18px,152px) scale(1.08)}35%{transform:translate(80px,186px) scale(1.05)}}
+@keyframes run13{0%{transform:translate(42px,150px) scale(1.08)}35%{transform:translate(80px,190px) scale(1.05)}}
+@keyframes run14{0%{transform:translate(-42px,152px) scale(1.08)}35%{transform:translate(80px,194px) scale(1.05)}}
+@keyframes run15{0%{transform:translate(18px,150px) scale(1.08)}35%{transform:translate(80px,186px) scale(1.05)}}
+@keyframes sail{from{transform:translate(-900px,0)}}
+@keyframes far{from{transform:translateX(-120px)}}
+@keyframes bob{from{transform:rotate(-1.6deg)}to{transform:rotate(1.4deg)}}
+@keyframes shotx{0%{transform:translateX(-470px);opacity:0}2%{opacity:1}}
+@keyframes shoty{0%{transform:translateY(90px)}50%{transform:translateY(-170px)}}
+@keyframes ember{from{transform:translate(0,40px)}to{transform:translate(-90px,-330px);opacity:0}}
+@keyframes boom{0%{transform:scale(1.7);opacity:0}60%{transform:scale(0.98);opacity:1}}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.09)}}
+@keyframes flash{0%{opacity:0}8%{opacity:0.75}100%{opacity:0}}
+@keyframes grow{from{transform:scale(0)}}
+@keyframes flick{from{transform:scale(1,1)}to{transform:scale(0.86,1.22)}}
+@keyframes smoke{from{transform:translateY(16px)}to{transform:translateY(-26px)}}
+@keyframes dawn{from{opacity:0}}
+@keyframes quake{0%,100%{transform:translate(0,0)}20%{transform:translate(-12px,7px)}40%{transform:translate(10px,-8px)}60%{transform:translate(-8px,-5px)}80%{transform:translate(6px,4px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; background: linear-gradient(170deg, #4a2d1a, #2c190e 60%, #1f110a); color: #f6ecd9; font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; font-size: 19px; line-height: 1.35; overflow: hidden">
+<svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; opacity: 0.55; pointer-events: none">
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.16" numOctaves="4" seed="8"></feTurbulence><feColorMatrix values="0 0 0 0 0.09  0 0 0 0 0.04  0 0 0 0 0.02  2.4 0 0 0 -0.95"></feColorMatrix></filter>
+<rect width="100%" height="100%" filter="url(#grain)"></rect>
+</svg>
+
+<header style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px clamp(16px, 3vw, 40px)">
+<h1 style="margin: 0; flex: 1 1 200px; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 27px; line-height: 1.1">Settlers of Schick</h1>
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button type="button" onClick="{{t.go}}" aria-pressed="{{t.on}}" style="min-height: 44px; padding: 0 16px; border: 1px solid {{t.line}}; border-radius: 6px; font: 700 17px 'Alegreya Sans', sans-serif; cursor: pointer; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button>
+</sc-for>
+<button type="button" onClick="{{flipSound}}" aria-pressed="{{soundOn}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #8a6a47; border-radius: 6px; font: 700 17px 'Alegreya Sans', sans-serif; cursor: pointer; background: rgba(0,0,0,0.25); color: #f6ecd9; display: inline-flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#f6ecd9" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.500h3L10.500 4v12L6 12.500H3z" fill="#f6ecd9"></path><path d="{{soundIcon}}"></path></svg>{{soundText}}</button>
+</header>
+
+<sc-if value="{{film}}" hint-placeholder-val="{{false}}">
+<section role="dialog" aria-label="The barbarians attack" style="position: fixed; inset: 0; z-index: 9; overflow: hidden; background: #07060c; opacity: {{filmOpacity}}; transition: opacity 0.6s; animation: {{filmIn}}">
+<div style="position: absolute; inset: 0; animation: {{push}}; transform-origin: 62% 70%"><div style="position: absolute; inset: 0; animation: {{shake}}">
+<svg aria-hidden="true" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: -14px; width: calc(100% + 28px); height: calc(100% + 28px)">
+<defs>
+<linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090c1d"></stop><stop offset="0.5" stop-color="#3d1730"></stop><stop offset="0.82" stop-color="#a23c1e"></stop><stop offset="1" stop-color="#e8913f"></stop></linearGradient>
+<linearGradient id="fsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a3b26"></stop><stop offset="0.25" stop-color="#3a1f30"></stop><stop offset="1" stop-color="#080d1a"></stop></linearGradient>
+<linearGradient id="fsand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a2e"></stop><stop offset="1" stop-color="#20110d"></stop></linearGradient>
+<radialGradient id="fmoon" cx="0.4" cy="0.35"><stop offset="0" stop-color="#ffe2ae"></stop><stop offset="1" stop-color="#ec8a46"></stop></radialGradient>
+</defs>
+<rect width="1280" height="440" fill="url(#fsky)"></rect>
+<circle cx="400" cy="275" r="210" fill="url(#blaze)"></circle>
+<circle cx="400" cy="275" r="104" fill="url(#fmoon)"></circle>
+<path d="M0 196 C120 168 200 206 330 184 C430 168 520 196 640 180 C520 214 420 200 330 212 C200 228 90 206 0 222Z M180 312 C300 292 380 322 540 300 C640 290 700 306 780 300 C660 330 560 322 470 330 C360 340 260 324 180 312Z M720 120 C860 96 980 130 1280 98 V136 C1080 160 900 140 720 120Z" fill="#1c0e20" fill-opacity="0.72"></path>
+<path d="M0 440 V404 L70 372 L130 398 L214 350 L290 402 L372 380 L450 410 L560 384 L640 412 L740 350 L820 392 L900 330 L1010 388 L1100 340 L1200 384 L1280 350 V440Z" fill="#2c1322"></path>
+<rect y="436" width="1280" height="284" fill="url(#fsea)"></rect>
+<path d="M330 452 H480 M300 470 H440 M352 488 H520 M286 508 H420 M340 530 H470 M250 556 H380 M60 480 H150 M90 530 H230 M20 590 H190 M600 462 H700 M560 500 H650 M130 650 H330 M20 690 H180" fill="none" stroke="#ffb469" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round"></path>
+<g style="animation: {{farAnim}}"><sc-for list="{{fleet}}" as="q" hint-placeholder-count="2"><g transform="{{q.at}}"><path d="M-3 70h6v86h-6zM-42 82C-18 75 20 75 44 82C52 98 50 114 40 126C16 119-14 119-40 126C-32 112-32 96-42 82ZM-62 126C-60 146-50 152-34 154H34C50 152 62 140 70 114C80 146 62 180 34 184H-28C-52 182-66 156-67 130Z" fill="#150a12"></path></g></sc-for></g>
+<path d="M690 600 C740 520 800 500 880 492 L1280 470 V720 H620Z" fill="#170d12"></path>
+<sc-for list="{{fort}}" as="k" hint-placeholder-count="20"><path d="{{k.d}}" fill="{{k.f}}" stroke="{{k.s}}" stroke-width="{{k.w}}"></path></sc-for>
+<path d="M360 720 C440 650 560 612 740 596 L1280 584 V720Z" fill="url(#fsand)"></path>
+<path d="M352 720 C436 646 556 606 742 592" fill="none" stroke="#ffd9a3" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"></path>
+<ellipse cx="1000" cy="430" rx="470" ry="330" fill="url(#blaze)" style="animation: {{glow}}"></ellipse>
+<sc-for list="{{fsmoke}}" as="m" hint-placeholder-count="6"><g transform="{{m.at}}"><g style="animation: {{m.anim}}"><path d="M-14 0a14 14 0 0 1 8 -17a15 15 0 0 1 25 5a11 11 0 0 1 -3 20h-20a10 10 0 0 1 -10 -8z" fill="#120a0e" fill-opacity="{{m.o}}"></path></g></g></sc-for>
+<sc-for list="{{ffires}}" as="f" hint-placeholder-count="9"><g transform="{{f.at}}"><g style="animation: {{f.grow}}"><g style="animation: {{f.anim}}">
+<path d="M0 0C-12 -3 -12 -15 -5 -22C-4 -17 -2 -16 -1 -19C-1 -27 2 -33 6 -37C6 -28 13 -22 12 -12C11 -4 6 0 0 0Z" fill="#e2571b"></path>
+<path d="M1 0C-6 -2 -6 -10 -1 -14C0 -11 2 -12 3 -19C7 -14 9 -3 1 0Z" fill="#ffd257"></path>
+</g></g></g></sc-for>
+<g style="animation: {{sailAnim}}"><g transform="translate(400 604)"><g style="animation: {{bobAnim}}"><g transform="scale(2.600) translate(0 -184)">
+<path d="M-70 180 C-30 194 44 194 72 176 C44 186 -20 186 -70 180Z" fill="#dcebef" fill-opacity="0.55"></path>
+<path d="M-3 58 h6 v98 h-6z" fill="#20130b"></path>
+<g transform="translate(0 -4) translate(0 78) scale(1 0.86) translate(0 -78)"><path d="M-42 82 C-18 75 20 75 44 82 C52 98 50 114 40 126 C16 119 -14 119 -40 126 C-32 112 -32 96 -42 82Z" fill="url(#sail)"></path>
+<path d="M-28 79 C-19 94 -19 108 -26 122 L-13 120.500 C-6 106 -6 92 -14 77Z M2 76.500 C9 92 9 106 2 120.500 L16 121.500 C24 108 24 92 17 77.500Z M31 79.500 C39 94 38 110 30 123 L40 126 C50 114 52 98 44 82Z" fill="#8e2219"></path>
+</g>
+<path d="M-46 75 H47" stroke="#20130b" stroke-width="5" stroke-linecap="round"></path>
+<path d="M2 66 V55 L24 60 L2 65" fill="#8e1f18"></path>
+<ellipse cx="1" cy="138" rx="68" ry="33" fill="url(#lantern)" style="opacity: 1"></ellipse>
+<sc-for list="{{horde}}" as="c" hint-placeholder-count="16"><g style="transform: {{c.to}}; animation: {{c.run}}"><g style="animation: {{c.anim}}"><path d="{{c.d}}" fill="#060505"></path></g></g></sc-for>
+<path d="M-62 126 C-60 146 -50 152 -34 154 H34 C50 152 62 140 70 114 C69 108 75 106 77 111 C80 146 62 180 34 184 H-28 C-52 182 -66 156 -67 130 C-68 122 -62 120 -62 126Z" fill="url(#hull)" stroke="#0b0603" stroke-width="1"></path>
+<path d="M-55 160 C-30 166 34 166 62 156 M-46 171 C-24 176 28 176 50 169" fill="none" stroke="#000000" stroke-width="2"></path>
+<sc-for list="{{shields}}" as="x" hint-placeholder-count="5"><circle cx="{{x.x}}" cy="158" r="7" fill="{{x.f}}" stroke="#0e0805" stroke-width="2"></circle></sc-for>
+</g></g></g></g>
+<sc-for list="{{shots}}" as="a" hint-placeholder-count="12"><g transform="{{a.at}}"><g style="animation: {{a.x}}"><g style="animation: {{a.y}}"><circle r="20" fill="url(#blaze)"></circle><path d="M-34 -9L0 -4V4Z" fill="#ff9d3d" fill-opacity="0.8"></path><circle r="5" fill="#ffe9a8"></circle></g></g></g></sc-for>
+<sc-for list="{{embers}}" as="m" hint-placeholder-count="20"><circle cx="{{m.x}}" cy="{{m.y}}" r="{{m.r}}" fill="#ffb14a" style="animation: {{m.anim}}"></circle></sc-for>
+</svg>
+</div></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: #ffce85; opacity: 0; animation: {{flash}}"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 7%; background: #000000"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 11%; background: #000000"></div>
+<h2 style="position: absolute; left: 16px; right: 16px; top: 10%; margin: 0; text-align: center; font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: clamp(34px, 6.4vw, 88px); line-height: 1; color: #fff1d6; text-shadow: 0 4px 0 #4a120a, 0 0 34px rgba(0,0,0,0.8); animation: {{titleAnim}}">The barbarians attack</h2>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 11%; min-height: 56px; display: flex; align-items: center; justify-content: center"><button type="button" onClick="{{filmGo}}" style="min-height: 48px; padding: 0 26px; border: 1px solid #a5835a; border-radius: 8px; background: #2c190e; color: #f6ecd9; font: 700 19px 'Alegreya Sans', sans-serif; cursor: pointer">{{filmLabel}}</button></div>
+</section>
+</sc-if>
+
+
+<sc-if value="{{isPlay}}" hint-placeholder-val="{{true}}">
+<section aria-label="Barbarian ship" style="position: relative; background: #120a06; box-shadow: 0 10px 22px rgba(0,0,0,0.5); overflow: hidden">
+<div style="position: relative; animation: {{quake}}">
+<svg aria-hidden="true" viewBox="0 0 1280 300" style="display: block; width: 100%; height: auto">
+<defs>
+<clipPath id="hx"><path d="M0 -71 L61.5 -35.5 V35.5 L0 71 L-61.5 35.5 V-35.5Z"></path></clipPath>
+<linearGradient id="t-sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f6f8c"></stop><stop offset="1" stop-color="#174660"></stop></linearGradient>
+<linearGradient id="t-deep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#245a78"></stop><stop offset="1" stop-color="#113850"></stop></linearGradient>
+<linearGradient id="t-forest" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4c6b34"></stop><stop offset="1" stop-color="#26401f"></stop></linearGradient>
+<linearGradient id="t-field" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0b04a"></stop><stop offset="1" stop-color="#a87222"></stop></linearGradient>
+<linearGradient id="t-pasture" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a3b558"></stop><stop offset="1" stop-color="#64823a"></stop></linearGradient>
+<linearGradient id="t-clay" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c47a4a"></stop><stop offset="1" stop-color="#7d3d22"></stop></linearGradient>
+<linearGradient id="t-rock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5a294"></stop><stop offset="1" stop-color="#5d5c57"></stop></linearGradient>
+</defs>
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="30">
+<g transform="{{t.at}}">
+<g clip-path="url(#hx)">
+<rect x="-64" y="-73" width="128" height="146" fill="{{t.fill}}"></rect>
+<sc-for list="{{t.art}}" as="a" hint-placeholder-count="4">
+<path d="{{a.d}}" fill="{{a.f}}" stroke="{{a.s}}" stroke-width="{{a.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+</sc-for>
+<path d="M-60 34 V-35 L0 -69.500 L60 -35" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2.500"></path>
+<path d="M60 -35 V35 L0 69.500 L-60 35" fill="none" stroke="#000000" stroke-opacity="0.4" stroke-width="3"></path>
+</g>
+</g>
+</sc-for>
+</svg>
+<svg role="img" aria-label="{{shipText}}" viewBox="0 0 1280 300" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs>
+<linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a20"></stop><stop offset="1" stop-color="#0e0805"></stop></linearGradient>
+<linearGradient id="sail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#efe2c4"></stop><stop offset="0.5" stop-color="#d9c69d"></stop><stop offset="1" stop-color="#a48f68"></stop></linearGradient>
+<linearGradient id="dread" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b0408"></stop><stop offset="0.75" stop-color="#2a0a0c"></stop><stop offset="1" stop-color="#2a0a0c" stop-opacity="0.5"></stop></linearGradient>
+<radialGradient id="lantern"><stop offset="0" stop-color="#ffd98a"></stop><stop offset="0.55" stop-color="#f29a38" stop-opacity="0.92"></stop><stop offset="1" stop-color="#d9601c" stop-opacity="0"></stop></radialGradient>
+<radialGradient id="blaze"><stop offset="0" stop-color="#ffb347" stop-opacity="0.75"></stop><stop offset="0.5" stop-color="#e2571b" stop-opacity="0.35"></stop><stop offset="1" stop-color="#e2571b" stop-opacity="0"></stop></radialGradient>
+</defs>
+<rect width="1280" height="300" fill="url(#dread)" style="opacity: {{dread}}; transition: opacity 0.9s"></rect>
+<g style="opacity: {{torch}}; transition: opacity 0.9s">
+<sc-for list="{{lamps}}" as="l" hint-placeholder-count="4"><g transform="{{l.at}}"><circle r="13" fill="url(#blaze)"></circle><circle r="2.600" fill="#ffe39a"></circle></g></sc-for>
+</g>
+<path d="M64 196 H1000" fill="none" stroke="#f6ecd9" stroke-opacity="0.55" stroke-width="2.500" stroke-dasharray="3 11" stroke-linecap="round"></path>
+<sc-for list="{{stops}}" as="s" hint-placeholder-count="8">
+<circle cx="{{s.x}}" cy="196" r="7" fill="{{s.f}}" stroke="#f6ecd9" stroke-width="2"></circle>
+</sc-for>
+<sc-if value="{{landed}}" hint-placeholder-val="{{false}}"><g style="animation: {{dawn}}"><ellipse cx="1088" cy="150" rx="150" ry="120" fill="url(#blaze)"></ellipse></g></sc-if>
+<g style="transform: {{shipAt}}; transition: {{shipMove}}"><g transform="translate(0 184) scale(1.28) translate(0 -184)">
+<path d="M-70 180 C-30 194 44 194 72 176 C44 186 -20 186 -70 180Z" fill="#dcebef" fill-opacity="0.55"></path>
+<path d="M-3 58 h6 v98 h-6z" fill="#20130b"></path>
+<g transform="translate(0 -4) translate(0 78) scale(1 0.86) translate(0 -78)"><path d="M-42 82 C-18 75 20 75 44 82 C52 98 50 114 40 126 C16 119 -14 119 -40 126 C-32 112 -32 96 -42 82Z" fill="url(#sail)"></path>
+<path d="M-28 79 C-19 94 -19 108 -26 122 L-13 120.500 C-6 106 -6 92 -14 77Z M2 76.500 C9 92 9 106 2 120.500 L16 121.500 C24 108 24 92 17 77.500Z M31 79.500 C39 94 38 110 30 123 L40 126 C50 114 52 98 44 82Z" fill="#8e2219"></path>
+</g>
+<path d="M-46 75 H47" stroke="#20130b" stroke-width="5" stroke-linecap="round"></path>
+<path d="M2 66 V55 L24 60 L2 65" fill="#8e1f18"></path>
+<ellipse cx="1" cy="138" rx="68" ry="33" fill="url(#lantern)" style="opacity: {{lantern}}; transition: opacity 0.9s"></ellipse>
+<sc-for list="{{crew}}" as="c" hint-placeholder-count="3">
+<g transform="{{c.at}}"><g style="animation: {{c.anim}}"><path d="{{c.d}}" fill="#060505"></path></g></g>
+</sc-for>
+<sc-if value="{{landed}}" hint-placeholder-val="{{false}}"><sc-for list="{{raiders}}" as="c" hint-placeholder-count="9">
+<g style="transform: {{c.to}}; animation: {{c.run}}"><g style="animation: {{c.anim}}"><path d="{{c.d}}" fill="#060505"></path></g></g>
+</sc-for></sc-if>
+<path d="M-62 126 C-60 146 -50 152 -34 154 H34 C50 152 62 140 70 114 C69 108 75 106 77 111 C80 146 62 180 34 184 H-28 C-52 182 -66 156 -67 130 C-68 122 -62 120 -62 126Z" fill="url(#hull)" stroke="#0b0603" stroke-width="1"></path>
+<path d="M-55 160 C-30 166 34 166 62 156 M-46 171 C-24 176 28 176 50 169" fill="none" stroke="#000000" stroke-width="2"></path>
+<sc-for list="{{shields}}" as="x" hint-placeholder-count="5"><circle cx="{{x.x}}" cy="158" r="7" fill="{{x.f}}" stroke="#0e0805" stroke-width="2"></circle></sc-for>
+</g></g>
+<sc-if value="{{landed}}" hint-placeholder-val="{{false}}">
+<sc-for list="{{smoke}}" as="m" hint-placeholder-count="4"><g transform="{{m.at}}"><g style="animation: {{m.anim}}"><path d="M-14 0a14 14 0 0 1 8 -17a15 15 0 0 1 25 5a11 11 0 0 1 -3 20h-20a10 10 0 0 1 -10 -8z" fill="#1c1513" fill-opacity="{{m.o}}"></path></g></g></sc-for>
+<sc-for list="{{fires}}" as="f" hint-placeholder-count="5"><g transform="{{f.at}}"><g style="animation: {{f.grow}}"><g style="animation: {{f.anim}}">
+<path d="M0 0C-12 -3 -12 -15 -5 -22C-4 -17 -2 -16 -1 -19C-1 -27 2 -33 6 -37C6 -28 13 -22 12 -12C11 -4 6 0 0 0Z" fill="#e2571b"></path>
+<path d="M1 0C-6 -2 -6 -10 -1 -14C0 -11 2 -12 3 -19C7 -14 9 -3 1 0Z" fill="#ffd257"></path>
+</g></g></g></sc-for>
+</sc-if>
+</svg>
+</div>
+</section>
+
+<main style="position: relative; flex: 1; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px clamp(24px, 4vw, 52px); padding: 28px clamp(16px, 3vw, 40px)">
+<div style="flex: 1 1 660px; max-width: 820px; box-sizing: border-box; padding: clamp(10px, 1.4vw, 18px); border-radius: 16px; background: linear-gradient(160deg, #9a6a3d, #6a4123 55%, #4c2c16); box-shadow: 0 18px 30px rgba(0,0,0,0.55), inset 0 2px 1px rgba(255,225,180,0.45)">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-evenly; gap: 18px; padding: clamp(22px, 3vw, 44px) clamp(10px, 2vw, 26px); border-radius: 8px; background: radial-gradient(ellipse at 40% 25%, #2f5148, #1c352f 70%, #142823); box-shadow: inset 0 8px 18px rgba(0,0,0,0.6), inset 0 -1px 2px rgba(255,255,255,0.12)">
+<div aria-live="polite" style="min-width: clamp(120px, 15vw, 190px); text-align: center; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: clamp(104px, 12.5vw, 164px); line-height: 1; letter-spacing: -0.04em; text-shadow: 0 3px 0 rgba(0,0,0,0.45)">{{total}}</div>
+<div style="display: flex; gap: clamp(12px, 1.8vw, 26px)">
+<div role="img" aria-label="{{eventLabel}}" style="width: clamp(84px, 10.6vw, 140px); aspect-ratio: 1; box-sizing: border-box; border-radius: 20%; background: radial-gradient(circle at 32% 24%, #fffdf6, #eadfc6 62%, #c9b994); box-shadow: inset 0 -7px 10px rgba(90,65,25,0.35), inset 0 4px 5px rgba(255,255,255,0.8), 0 14px 16px rgba(0,0,0,0.5); display: grid; place-items: center; transform: {{eventTilt}}; will-change: transform">
+<svg aria-hidden="true" viewBox="0 0 100 100" style="width: 72%"><path d="{{eventIcon}}" fill="{{eventColor}}" fill-rule="evenodd" stroke="#1b130c" stroke-width="2.500" stroke-linejoin="round"></path></svg>
+</div>
+<sc-for list="{{dice}}" as="d" hint-placeholder-count="2">
+<div role="img" aria-label="{{d.label}}" style="width: clamp(84px, 10.6vw, 140px); aspect-ratio: 1; box-sizing: border-box; padding: clamp(11px, 1.5vw, 20px); border-radius: 20%; background: {{d.bg}}; box-shadow: {{d.shadow}}; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 11%; transform: {{d.tilt}}; will-change: transform">
+<sc-for list="{{d.pips}}" as="p" hint-placeholder-count="9"><span style="border-radius: 50%; background: {{p.bg}}; box-shadow: {{p.sh}}"></span></sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="flex: 1 1 300px; max-width: 390px; display: flex; flex-direction: column; gap: 18px">
+<div style="min-height: 122px">
+<h2 style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 28px; line-height: 1.15">{{headline}}</h2>
+<p style="margin: 8px 0 0; font-size: 20px; color: #e4d3b6">{{detail}}</p>
+</div>
+<div style="display: flex; gap: 12px">
+<button type="button" onClick="{{roll}}" style="flex: 1; min-height: 76px; border: 1px solid #5d120c; border-radius: 10px; background: linear-gradient(#b5342a, #82190f); color: #fff6e6; font: 700 25px Cinzel, Georgia, serif; box-shadow: inset 0 2px 1px rgba(255,205,180,0.5), 0 6px 10px rgba(0,0,0,0.45); cursor: pointer">Roll</button>
+<button type="button" onClick="{{undo}}" style="min-height: 76px; padding: 0 22px; border: 1px solid #a5835a; border-radius: 10px; background: rgba(0,0,0,0.25); color: #f6ecd9; font: 700 18px 'Alegreya Sans', sans-serif; cursor: pointer">Undo</button>
+</div>
+<div style="color: #e4d3b6">{{shipText}}</div>
+<sc-if value="{{landed}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{replay}}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: 1px solid #a5835a; border-radius: 6px; background: rgba(0,0,0,0.25); color: #f6ecd9; font: 700 17px 'Alegreya Sans', sans-serif; cursor: pointer">Watch the raid again</button></sc-if>
+</div>
+</main>
+
+<footer style="position: relative; display: flex; align-items: center; gap: clamp(8px, 1.2vw, 16px); padding: 12px clamp(12px, 3vw, 40px); background: rgba(12,6,3,0.6)">
+<button type="button" onClick="{{older}}" aria-label="Scroll to older rolls" style="flex: none; width: 44px; height: 56px; border: 1px solid #8a6a47; border-radius: 8px; background: rgba(0,0,0,0.3); cursor: pointer; display: grid; place-items: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M13 3L6 10L13 17" fill="none" stroke="#f6ecd9" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<div ref="{{stripRef}}" onWheel="{{wheel}}" tabindex="0" role="group" aria-label="Earlier rolls, newest on the right" style="flex: 1; min-width: 0; min-height: 76px; overflow-x: auto; display: flex; flex-direction: row-reverse; scrollbar-width: thin; scrollbar-color: #8a6a47 transparent">
+<sc-for list="{{past}}" as="h" hint-placeholder-count="8">
+<div role="img" aria-label="{{h.label}}" style="flex: none; padding: 2px 0 6px">
+<div style="display: flex; gap: 4px; padding: 0 11px">
+<span style="width: 38px; height: 38px; border-radius: 8px; display: grid; place-items: center; background: {{h.color}}; box-shadow: inset 0 -3px 4px rgba(0,0,0,0.3)"><svg aria-hidden="true" viewBox="0 0 100 100" style="width: 25px"><path d="{{h.icon}}" fill="{{h.ink}}" fill-rule="evenodd"></path></svg></span>
+<span style="width: 38px; height: 38px; border-radius: 8px; display: grid; place-items: center; background: #a8261b; color: #ffffff; font: 800 23px 'Alegreya Sans', sans-serif; font-variant-numeric: lining-nums; box-shadow: inset 0 -3px 4px rgba(0,0,0,0.3)">{{h.red}}</span>
+<span style="width: 38px; height: 38px; border-radius: 8px; display: grid; place-items: center; background: #e6b02a; color: #24170a; font: 800 23px 'Alegreya Sans', sans-serif; font-variant-numeric: lining-nums; box-shadow: inset 0 -3px 4px rgba(90,50,0,0.4)">{{h.yellow}}</span>
+</div>
+<div aria-hidden="true" style="position: relative; height: 12px; margin-top: 8px"><span style="position: absolute; left: 0; right: 0; top: 5px; border-top: 2px dotted #a08a68"></span><span style="position: absolute; left: 50%; top: 0; width: 12px; height: 12px; margin-left: -6px; box-sizing: border-box; border-radius: 50%; border: 2px solid #f6ecd9; background: {{h.dot}}"></span></div>
+</div>
+</sc-for>
+</div>
+<button type="button" onClick="{{newer}}" aria-label="Scroll to newer rolls" style="flex: none; width: 44px; height: 56px; border: 1px solid #8a6a47; border-radius: 8px; background: rgba(0,0,0,0.3); cursor: pointer; display: grid; place-items: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M7 3L14 10L7 17" fill="none" stroke="#f6ecd9" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+</footer>
+</sc-if>
+
+<sc-if value="{{isSetup}}" hint-placeholder-val="{{false}}">
+<main style="position: relative; flex: 1; box-sizing: border-box; width: 100%; max-width: 1080px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; justify-content: center; gap: 30px">
+<div style="text-align: center">
+<h2 style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: clamp(30px, 4.4vw, 46px); line-height: 1.1">Set up the next game</h2>
+<p style="margin: 10px 0 0; color: #e4d3b6; font-size: 21px">Tap a tile to put that number in or out of play. The hotter the color, the more often it comes up.</p>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center">
+<sc-for list="{{pickRows}}" as="row" hint-placeholder-count="2">
+<div style="display: flex; gap: clamp(3px, 0.6vw, 7px); margin-top: {{row.lift}}">
+<sc-for list="{{row.items}}" as="k" hint-placeholder-count="6">
+<button type="button" onClick="{{k.flip}}" aria-pressed="{{k.on}}" aria-label="{{k.label}}" disabled="{{k.locked}}" style="position: relative; width: clamp(50px, 14vw, 148px); aspect-ratio: 0.866; padding: 0; border: 0; cursor: {{k.cursor}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: {{k.bg}}; color: {{k.fg}}; font: 700 clamp(25px, 5vw, 54px) Cinzel, Georgia, serif; text-shadow: {{k.sh}}">{{k.n}}<sc-if value="{{k.locked}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" viewBox="0 0 20 24" style="position: absolute; left: 50%; bottom: 13%; width: 12%; margin-left: -6%"><path d="M5 10V7a5 5 0 0 1 10 0v3h2v13H3V10zM8 10h4V7a2 2 0 0 0-4 0z" fill="#ffffff" fill-rule="evenodd"></path></svg></sc-if></button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<p style="margin: -12px 0 0; text-align: center; color: #e4d3b6">7 is always in play.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px 44px">
+<label style="flex: 0 1 440px; display: flex; align-items: flex-start; gap: 14px; cursor: pointer">
+<input type="checkbox" checked="{{draftBal}}" onChange="{{flipBal}}" style="flex: none; width: 26px; height: 26px; margin: 2px 0 0; accent-color: #b5342a">
+<span><span style="font-weight: 800">Even out the ship die</span><br><span style="color: #e4d3b6">Leave this off for a normal random ship die.</span></span>
+</label>
+<div style="text-align: center">
+<button type="button" onClick="{{start}}" style="min-height: 70px; padding: 0 38px; border: 1px solid #5d120c; border-radius: 10px; background: linear-gradient(#b5342a, #82190f); color: #fff6e6; font: 700 23px Cinzel, Georgia, serif; box-shadow: inset 0 2px 1px rgba(255,205,180,0.5), 0 6px 10px rgba(0,0,0,0.45); cursor: pointer">Start new game</button>
+<div style="margin-top: 10px; color: #e4d3b6">This ends the current game.</div>
+</div>
+</div>
+</main>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":null},"$preview":{"width":1280,"height":860}}'>
+const KEY = 'settlers-of-schick-4';
+const SHIP = 'M47 8h6v7c12 0 24-1 35-4c5 16 4 31-6 43c-10-4-19-5-29-5v13h41c0 18-10 30-26 30H32C16 92 6 80 6 62h41V49c-10 0-19 1-29 5c5-14 4-28-3-43c11 3 21 4 32 4z';
+const GATE = 'M8 10h18v13h12V10h24v13h12V10h18v82H64V68a14 14 0 0 0-28 0v24H8z';
+const EV = {
+  ship: { name: 'Black ship', short: 'Ship', c: '#17171a', icon: SHIP },
+  trade: { name: 'Yellow gate', short: 'Yellow', c: '#a87408', die: '#e2a713', icon: GATE, track: 'Trade' },
+  politics: { name: 'Blue gate', short: 'Blue', c: '#2456a6', die: '#2456a6', icon: GATE, track: 'Politics' },
+  science: { name: 'Green gate', short: 'Green', c: '#2f7336', die: '#2f7336', icon: GATE, track: 'Science' }
+};
+const EVENT_FACES = ['ship', 'ship', 'ship', 'trade', 'politics', 'science'];
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+// Tile color by how often a number comes up: gray, yellow, orange, red.
+const HEAT = { 1: '#85837d', 2: '#97875f', 3: '#bd9022', 4: '#cc721a', 5: '#c4481a', 6: '#ab1d14' };
+const heat = (n) => HEAT[6 - Math.abs(7 - n)];
+
+/* ---------- Barbarians ---------- */
+const HEAD = 'M0 -23.500a3.400 3.400 0 1 1 0 6.800a3.400 3.400 0 1 1 0 -6.800z';
+const FOLK = [
+  HEAD + 'M-4 0L-2 -8L-4 -15Q0 -18 4 -15L7 -23L9.500 -22L5 -12L3 -8L4.500 0H1.500L0 -6L-1 0ZM6.500 -21L9.500 -33l1.500 .4L8 -20.500zM9 -34q8 0 7 7l-7.500 -1.500z',
+  HEAD + 'M-4 0L-2.500 -8L-4 -15Q0 -18 4 -15L8 -14L8 -11.500L4 -11L3 -8L4.500 0H1.500L0 -6L-1 0ZM6 2L9 -34l1.300 .1L7.500 2zM8 -33L10 -41L11.800 -33zM-6 -15.500a5.200 5.200 0 1 1 0 10.400a5.200 5.200 0 1 1 0 -10.400z',
+  HEAD + 'M-4 0L-2 -8L-3.500 -13L-9 -24L-6.500 -25L-2 -16.500Q0 -17.500 2 -16.500L6.500 -26L9 -25L4 -13L3 -8L4.500 0H1.500L0 -6L-1 0ZM7 -25L6 -38L9 -38.500L9 -25z'
+];
+// How many are on deck at each space of the route.
+const CREW = [1, 2, 3, 4, 6, 7, 9, 0];
+const CREW_X = [36, -36, 12, -12, 49, -48, 24, -24, 0];
+
+/* ---------- Dice deck ---------- */
+// Unbiased integer in [0, n) from the browser's crypto source.
+const cryptoInt = (n) => {
+  const limit = Math.floor(4294967296 / n) * n, box = new Uint32Array(1);
+  do { crypto.getRandomValues(box); } while (box[0] >= limit);
+  return box[0] % n;
+};
+const shuffle = (list, rnd) => {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+// Every yellow/red pair whose total is in play, once each.
+const buildDeck = (nums) => {
+  const out = [];
+  for (let y = 1; y <= 6; y++) for (let r = 1; r <= 6; r++) if (nums.includes(y + r)) out.push([y, r]);
+  return out;
+};
+// Takes the next pair. A new deck is shuffled only once the old one is empty.
+const draw = (g, rnd) => {
+  const deck = g.deck.length ? g.deck.slice() : shuffle(buildDeck(g.nums), rnd);
+  const ev = g.ev.length ? g.ev.slice() : (g.bal ? shuffle(EVENT_FACES, rnd) : [EVENT_FACES[rnd(6)]]);
+  const [y, r] = deck.pop();
+  return { ...g, deck, ev, hist: g.hist.concat([[y, r, ev.pop()]]) };
+};
+const seeded = (seed) => (n) => { seed = (seed * 48271) % 2147483647; return Math.floor(seed / 2147483647 * n); };
+const sampleGame = (attack) => {
+  const rnd = seeded(29);
+  let g = { nums: [3, 4, 5, 6, 7, 8, 9, 10, 11], bal: false, deck: [], ev: [], hist: [] };
+  const ready = () => { const h = g.hist[g.hist.length - 1], s = g.hist.filter((x) => x[2] === 'ship').length % 7; return attack ? h[2] === 'ship' && s === 0 : h[2] === 'politics' && s === 6; };
+  for (let i = 0; i < 22; i++) g = draw(g, rnd);
+  for (let i = 0; i < 400 && !ready(); i++) g = draw(g, rnd);
+  return g;
+};
+
+/* ---------- Sound: synthesized in the browser, no audio files ---------- */
+const RAID_SECONDS = 10.5;
+class Sound {
+  constructor() { this.on = true; this.ctx = null; this.cue = null; }
+  // Must first be called from a click; browsers block audio before that.
+  wake() {
+    if (!this.on) return;
+    try {
+      if (!this.ctx) this.build(new (window.AudioContext || window.webkitAudioContext)());
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (e) { this.ctx = null; }
+  }
+  build(ctx) {
+    this.ctx = ctx;
+    this.out = ctx.createDynamicsCompressor();
+    this.out.threshold.value = -16; this.out.ratio.value = 6;
+    const master = ctx.createGain(); master.gain.value = 0.72;
+    this.out.connect(master); master.connect(ctx.destination);
+    // One second of noise for drum skins, dice and fire.
+    this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const n = this.noise.getChannelData(0);
+    for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+    // A decaying noise tail gives the horns a valley to echo in.
+    const len = ctx.sampleRate * 2.4, tail = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const t = tail.getChannelData(c); for (let i = 0; i < len; i++) t[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    this.hall = ctx.createConvolver(); this.hall.buffer = tail;
+    const wet = ctx.createGain(); wet.gain.value = 0.35;
+    this.hall.connect(wet); wet.connect(this.out);
+  }
+  ready() { return this.on && this.ctx; }
+  // Each cue gets its own bus so it can be faded out on Skip.
+  begin() {
+    const bus = this.ctx.createGain();
+    bus.connect(this.out); bus.connect(this.hall);
+    this.cue = bus;
+    return this.ctx.currentTime + 0.03;
+  }
+  stop() {
+    if (!this.cue) return;
+    const t = this.ctx.currentTime, bus = this.cue;
+    bus.gain.setValueAtTime(1, t); bus.gain.linearRampToValueAtTime(0, t + 0.5);
+    setTimeout(() => bus.disconnect(), 600);
+    this.cue = null;
+  }
+  set(on) { if (!on) this.stop(); this.on = on; if (on) this.wake(); }
+  env(t, peak, attack, dur) {
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(this.cue);
+    return g;
+  }
+  hiss(t, dur, type, freq, peak) {
+    const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter();
+    s.buffer = this.noise; s.loop = true;
+    f.type = type; f.frequency.value = freq;
+    s.connect(f); f.connect(this.env(t, peak, 0.004, dur));
+    s.start(t, Math.random() * 0.9); s.stop(t + dur);
+  }
+  drum(t, vol) {
+    const o = this.ctx.createOscillator();
+    o.frequency.setValueAtTime(128, t); o.frequency.exponentialRampToValueAtTime(44, t + 0.16);
+    o.connect(this.env(t, vol, 0.005, 0.62));
+    o.start(t); o.stop(t + 0.65);
+    this.hiss(t, 0.09, 'lowpass', 900, vol * 0.5);
+  }
+  // Brass: detuned saws whose filter opens as the note swells. bright: 1 = war horn, 3 = trumpet.
+  brass(t, dur, freq, vol, bright) {
+    const f = this.ctx.createBiquadFilter(), g = this.ctx.createGain(), soft = bright > 1 ? 0.05 : 0.22;
+    f.type = 'lowpass'; f.Q.value = 1.4;
+    f.frequency.setValueAtTime(freq * 1.5, t);
+    f.frequency.linearRampToValueAtTime(freq * (3 + 2 * bright), t + soft * 2);
+    f.frequency.linearRampToValueAtTime(freq * 2, t + dur);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + soft);
+    g.gain.setValueAtTime(vol * 0.85, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    f.connect(g); g.connect(this.cue);
+    [0.996, 1, 1.005].forEach((k) => {
+      const o = this.ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(freq * k * 0.93, t);
+      o.frequency.exponentialRampToValueAtTime(freq * k, t + soft);
+      o.connect(f); o.start(t); o.stop(t + dur + 0.05);
+    });
+  }
+  // Wooden clatter, then a knock as each die settles.
+  dice() {
+    if (!this.ready()) return;
+    const t = this.begin();
+    for (let i = 0; i < 11; i++) this.hiss(t + i * 0.075 + Math.random() * 0.03, 0.05, 'bandpass', 1500 + Math.random() * 1600, 0.75);
+    [0.32, 0.64, 0.96].forEach((d) => { this.hiss(t + d, 0.09, 'bandpass', 620, 2.2); });
+  }
+  // One drumbeat per space sailed. From space 4 a horn answers.
+  advance(space) {
+    if (!this.ready()) return;
+    this.stop();
+    const t = this.begin(), gap = 0.44 - space * 0.035;
+    for (let i = 0; i < space; i++) this.drum(t + i * gap, 0.35 + space * 0.07);
+    if (space >= 4) this.brass(t + space * gap, 1.5, space === 6 ? 87.3 : 73.4, 0.2, 1);
+  }
+  raid() {
+    if (!this.ready()) return;
+    this.stop();
+    const t = this.begin();
+    // Two calls across the water, then the landing.
+    [[0.1, 1.5, [73.4, 110]], [1.7, 1.5, [87.3, 130.8, 174.6]]].forEach(([d, len, notes]) => notes.forEach((f) => this.brass(t + d, len, f, 0.17, 1)));
+    // War drums that quicken the whole way through.
+    let at = 0.2, gap = 0.8, i = 0;
+    while (at < 9.4) { this.drum(t + at, i % 4 ? 0.5 : 0.85); at += gap; gap = Math.max(0.17, gap * 0.955); i++; }
+    // Hull on sand, then the gate.
+    [3, 6.3].forEach((d) => { this.drum(t + d, 1); this.drum(t + d + 0.05, 1); this.hiss(t + d, 1.3, 'lowpass', 500, 0.8); });
+    // Trumpets for the charge, in D minor.
+    [[3.4, 0.24, 293.7], [3.66, 0.24, 293.7], [3.92, 0.7, 349.2], [4.7, 0.24, 349.2], [4.96, 0.24, 392], [5.22, 1, 440], [6.6, 0.24, 440], [6.86, 0.24, 392], [7.12, 0.24, 440], [7.38, 1.7, 587.3]]
+      .forEach(([d, len, f]) => { this.brass(t + d, len, f, 0.11, 3); this.brass(t + d, len, f / 2, 0.09, 2); });
+    this.brass(t + 7.4, 2.6, 73.4, 0.2, 1); this.brass(t + 7.4, 2.6, 146.8, 0.15, 1);
+    // Fire arrows, then the blaze.
+    for (let k = 0; k < 12; k++) this.hiss(t + 3.5 + k * 0.19, 0.5, 'bandpass', 1100 + k * 90, 0.14);
+    for (let k = 0; k < 60; k++) this.hiss(t + 4.8 + Math.random() * 5.2, 0.04, 'highpass', 1800, 0.1 + Math.random() * 0.12);
+    this.hiss(t + 4.8, 5.4, 'lowpass', 420, 0.3);
+  }
+}
+
+/* ---------- Tile artwork ---------- */
+const P = (d, f, s, w) => ({ d, f: f || 'none', s: s || 'none', w: w || 0 });
+const terrain = {
+  sea: (q) => {
+    const wave = (c, n) => { let d = ''; for (let i = 0; i < n; i++) { const x = q(100) - 58, y = q(130) - 65, l = 8 + q(9); d += `M${x} ${y}q${l / 2} -5 ${l} 0t${l} 0`; } return P(d, 'none', c, 1.6); };
+    return [wave('rgba(190,225,235,0.34)', 7), wave('rgba(5,25,40,0.4)', 7)];
+  },
+  forest: (q) => {
+    const out = [];
+    for (let row = 0; row < 8; row++) {
+      let dark = '', light = '', trunk = '';
+      for (let i = 0; i < 8; i++) {
+        const x = -66 + i * 18 + (row % 2) * 9 + q(7), y = -50 + row * 17 + q(6), s = 25 + q(9), w = s * 0.36;
+        dark += `M${x} ${y - s}L${x + w * 0.6} ${y - s * 0.45}H${x + w * 0.35}L${x + w} ${y}H${x}Z`;
+        light += `M${x} ${y - s}L${x - w * 0.6} ${y - s * 0.45}H${x - w * 0.35}L${x - w} ${y}H${x}Z`;
+        trunk += `M${x} ${y}v4`;
+      }
+      out.push(P(trunk, 'none', '#2a1a0e', 2.5), P(light, ['#5d7c3a', '#527236', '#496a35'][row % 3]), P(dark, ['#2c4722', '#263f20', '#21391d'][row % 3]));
+    }
+    return out;
+  },
+  rock: (q) => {
+    const out = [];
+    [[-34, -8, 46, 50], [30, -12, 50, 54], [0, 22, 60, 66], [-44, 44, 40, 42], [42, 48, 44, 50], [-4, 70, 46, 40]].forEach(([x, y, w, h]) => {
+      const t = y - h, k = q(7) - 3;
+      out.push(P(`M${x + k} ${t}L${x + w * 0.24} ${y - h * 0.5}L${x + w * 0.62} ${y}H${x + 6}L${x - 3} ${y - h * 0.45}Z`, '#4b4a48'));
+      out.push(P(`M${x + k} ${t}L${x - w * 0.3} ${y - h * 0.46}L${x - w * 0.62} ${y}H${x + 6}L${x - 3} ${y - h * 0.45}Z`, '#a9a69a'));
+      out.push(P(`M${x + k} ${t}L${x - w * 0.19} ${y - h * 0.66}L${x - w * 0.07} ${y - h * 0.72}L${x} ${y - h * 0.56}L${x + w * 0.07} ${y - h * 0.7}L${x + w * 0.16} ${y - h * 0.64}Z`, '#f3f1ea'));
+    });
+    return out;
+  },
+  field: (q) => {
+    const out = [], c = ['#d9a63f', '#c08c2c', '#e6bd5e', '#b17d27', '#d19a35'];
+    for (let i = 0; i < 6; i++) {
+      const y = -72 + i * 25, e = y + 27;
+      out.push(P(`M-66 ${y + 12}Q-10 ${y - 12} 66 ${y + 6}V${e + 6}Q-10 ${e - 12} -66 ${e + 12}Z`, c[i % 5]));
+      let d = '';
+      for (let k = 0; k < 26; k++) { const x = -62 + k * 5, m = y + 14 - 14 * Math.sin((x + 66) / 132 * Math.PI); d += `M${x} ${m + 17}l${2 + q(3)} -${8 + q(5)}`; }
+      out.push(P(d, 'none', i % 2 ? '#8b5d18' : '#a2701f', 1.5));
+    }
+    return out;
+  },
+  pasture: (q) => {
+    const out = [], c = ['#a7b85c', '#93a84d', '#829a45', '#718b3d', '#637d36'];
+    for (let i = 0; i < 5; i++) {
+      const y = -46 + i * 26, x = q(70) - 35;
+      out.push(P(`M-70 ${y + 18}Q${x} ${y - 22} 70 ${y + 14}V80H-70Z`, c[i]));
+      let b = '', s = '';
+      for (let k = 0; k < 6; k++) { const bx = -56 + k * 21 + q(9), by = y + 14 + q(8); b += `M${bx} ${by}a4 4 0 1 1 8 0a4 4 0 1 1 7 2h-15z`; s += `M${bx - 1} ${by + 3}h17`; }
+      if (i % 2) out.push(P(b, '#3f5a29'), P(s, 'none', 'rgba(25,40,15,0.5)', 2));
+    }
+    return out;
+  },
+  clay: (q) => {
+    const out = [], c = [['#cf8a58', '#9c5430'], ['#bf7546', '#8a4526'], ['#b2683c', '#783a20']];
+    [[-32, -14, 44], [34, -8, 46], [2, 18, 52], [-42, 44, 42], [40, 52, 46], [-4, 74, 50]].forEach(([x, y, w], i) => {
+      const h = 62 + q(12), k = c[i % 3];
+      out.push(P(`M${x - w} ${y}Q${x - w * 0.3} ${y - h} ${x + w * 0.15} ${y - h * 0.5}Q${x + w * 0.75} ${y - h * 0.4} ${x + w} ${y}Z`, k[0]));
+      out.push(P(`M${x + w * 0.08} ${y - h * 0.52}Q${x + w * 0.75} ${y - h * 0.4} ${x + w} ${y}H${x + w * 0.1}Q${x + w * 0.35} ${y - h * 0.25} ${x + w * 0.08} ${y - h * 0.52}Z`, k[1]));
+      out.push(P(`M${x - w * 0.62} ${y - 12}q${w * 0.3} -7 ${w * 0.62} 0M${x - w * 0.4} ${y - 22}q${w * 0.2} -6 ${w * 0.42} 0`, 'none', 'rgba(90,40,18,0.6)', 1.6));
+    });
+    return out;
+  },
+  town: (q) => terrain.pasture(q).concat([
+    P('M-46 44 L46 44 L60 58 L-40 60Z', 'rgba(20,30,10,0.45)'),
+    P('M-30 4h22v-20l11-13 11 13v20h20V-6l9-10 9 10v36h-82z', '#8f8878'),
+    P('M-34 -2l12-15 12 15zM-10 -14l12-19 13 19zM22 -4l11-15 12 15z', '#a13a26'),
+    P('M3 -33l12 19H3zM33 -19l12 15H33zM-22 -17l12 15h-12z', '#6f2115'),
+    P('M-48 12h8v6h7v-6h8v6h7v-6h8v6h7v-6h8v6h7v-6h8v6h7v-6h8v6h7v34h-90z', '#cbc3b0'),
+    P('M-56 0h7v6h6v-6h7v46h-20zM38 0h7v6h6v-6h7v46h-20z', '#ded7c6'),
+    P('M-44 6h8v40h-8zM50 6h8v40h-8z', '#928a78'),
+    P('M-9 46V32a9 9 0 0 1 18 0v14z', '#2a1a10'),
+    P('M-32 28h10M-26 36h10M18 30h10M24 38h9M-51 20h5M43 24h5', 'none', '#8f8674', 2)
+  ])
+};
+const buildTiles = () => {
+  const q = seeded(77), out = [];
+  const land = { t8: 'forest', t9: 'rock', t10: 'field', m8: 'town', m9: 'clay', b8: 'pasture', b9: 'field', b10: 'forest' };
+  // Sand and surf on every edge that meets the sea.
+  const shore = { t8: 'M0 71L-61.5 35.5V-35.5', m8: 'M-61.5 35.5V-35.5', b8: 'M-61.5 35.5V-35.5L0 -71' };
+  const beach = (k) => shore[k] ? [P(shore[k], 'none', '#d9bd82', 24), P(shore[k], 'none', '#f3e4bd', 13), P(shore[k], 'none', '#e8f3f2', 6)] : [];
+  const add = (key, x, y) => { const kind = land[key] || 'sea'; out.push({ at: `translate(${x} ${y})`, fill: `url(#t-${kind === 'town' ? 'pasture' : kind === 'sea' && key[0] !== 'm' ? 'deep' : kind})`, art: terrain[kind](q).concat(beach(key)) }); };
+  for (let i = 0; i <= 10; i++) { add('t' + i, i * 128, 39); add('b' + i, i * 128, 261); }
+  for (let i = 0; i < 10; i++) add('m' + i, 64 + i * 128, 150);
+  return out;
+};
+const TILES = buildTiles();
+
+/* ---------- Raid scene castle ---------- */
+const FORT = (() => {
+  const out = [];
+  // Battlements: n merlons across the top of a block.
+  const block = (x, y, w, h, n, f) => {
+    const m = w / (2 * n - 1); let d = `M${x} ${y + h}V${y}`;
+    for (let i = 0; i < n; i++) d += `h${m}v${i < n - 1 ? 12 : 0}${i < n - 1 ? `h${m}v-12` : ''}`;
+    out.push(P(d + `V${y + h}Z`, f));
+  };
+  const courses = (x, y, w, h) => { let d = ''; for (let k = 0; k < h / 17 - 1; k++) for (let i = 0; i < w / 34; i++) { const cx = x + 6 + i * 34 + (k % 2) * 13; if (cx + 15 < x + w) d += `M${cx} ${y + 26 + k * 17}h15`; } out.push(P(d, 'none', 'rgba(15,8,12,0.4)', 2)); };
+  const tower = (x, y, w, base, roof) => {
+    block(x, y, w, base - y, 4, '#8d6858'); block(x + w * 0.55, y, w * 0.45, base - y, 2, '#46343a');
+    courses(x, y, w, base - y);
+    if (roof) out.push(P(`M${x - 7} ${y + 3}L${x + w / 2} ${y - roof}L${x + w + 7} ${y + 3}Z`, '#8c2f22'), P(`M${x + w / 2} ${y - roof}L${x + w + 7} ${y + 3}H${x + w * 0.56}Z`, '#4a1719'));
+    out.push(P(`M${x + w * 0.3} ${y + 62}v-17a7 7 0 0 1 14 0v17z`, '#ffc961'));
+  };
+  tower(1010, 228, 112, 600, 92);
+  block(800, 452, 440, 148, 14, '#6d5250'); courses(800, 452, 440, 148);
+  tower(752, 384, 82, 606, 66); tower(1196, 372, 84, 600, 70); tower(914, 366, 112, 604, 0);
+  out.push(P('M944 604v-62a26 26 0 0 1 52 0v62z', '#1a0c0c'), P('M953 604v-66M970 604v-80M987 604v-66M944 552h52M944 578h52', 'none', '#7a5135', 4));
+  out.push(P('M970 354v-62', 'none', '#1a0c0c', 5), P('M972 294l50 12l-50 16z', '#c23a28'));
+  return out;
+})();
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let g = null;
+    this.strip = null;
+    this.snd = new Sound();
+    try { this.snd.on = localStorage.getItem(KEY + '-sound') !== 'off'; } catch (e) { /* default: on */ }
+    this.stripRef = (el) => { this.strip = el; };
+    if (!props.screen) { try { g = JSON.parse(localStorage.getItem(KEY)); } catch (e) { g = null; } }
+    if (!g || !g.hist || !g.nums) g = sampleGame(props.screen === 'attack');
+    this.state = { g, screen: props.screen === 'setup' ? 'setup' : 'play', spin: null, draft: g.nums, draftBal: g.bal, film: props.screen === 'attack' ? 'hold' : null, sound: this.snd.on };
+  }
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.filmTimer); this.snd.stop(); }
+  /* ----- Raid scene: 'hold' (poster), 'run', 'out' (fading) or null ----- */
+  startRaid() {
+    clearTimeout(this.filmTimer);
+    this.snd.stop();
+    if (this.still()) { this.snd.raid(); this.setState({ film: null }); return; }
+    this.setState({ film: null });
+    this.filmTimer = setTimeout(() => {
+      this.setState({ film: 'run' });
+      this.snd.raid();
+      this.filmTimer = setTimeout(() => this.endRaid(), RAID_SECONDS * 1000);
+    }, 40);
+  }
+  endRaid() {
+    clearTimeout(this.filmTimer);
+    this.snd.stop();
+    this.setState({ film: 'out' });
+    this.filmTimer = setTimeout(() => this.setState({ film: null }), 600);
+  }
+  // Runs once a roll has settled.
+  finish(g) {
+    const ships = g.hist.filter((h) => h[2] === 'ship').length, isShip = g.hist[g.hist.length - 1][2] === 'ship';
+    this.setState({ g, spin: null });
+    if (!isShip) return;
+    if (ships % 7 === 0) this.startRaid(); else this.snd.advance(ships % 7);
+  }
+  // A finished roll slides the previous one onto the history track.
+  componentDidUpdate(_, prev) {
+    const el = this.strip;
+    if (!el || !prev || prev.g.hist.length === this.state.g.hist.length) return;
+    el.scrollLeft = 0;
+    if (this.still() || !el.animate || this.state.g.hist.length < prev.g.hist.length) return;
+    Array.from(el.children).forEach((c) => c.animate([{ transform: 'translateX(144px)' }, { transform: 'none' }], { duration: 450, easing: 'ease-out' }));
+  }
+  slide(by) { if (this.strip) this.strip.scrollBy({ left: by * this.strip.clientWidth * 0.8, behavior: this.still() ? 'auto' : 'smooth' }); }
+  save(g) {
+    if (this.props.screen) return;
+    try { localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) { /* storage blocked: play on in memory */ }
+  }
+  still() { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  roll() {
+    if (this.state.spin || this.state.film) return;
+    this.snd.wake(); // browsers only allow sound after a click
+    this.snd.stop();
+    this.snd.dice();
+    const g = draw(this.state.g, cryptoInt);
+    this.save(g); // saved before the tumble, so a refresh can't re-roll
+    if (this.still()) { this.finish(g); return; }
+    // Dice settle in reading order: gate, then red, then yellow.
+    const [, red, gate] = g.hist[g.hist.length - 1];
+    let left = 12;
+    const face = () => ({ y: 1 + cryptoInt(6), r: left > 4 ? 1 + cryptoInt(6) : red, e: left > 8 ? EVENT_FACES[cryptoInt(6)] : gate, t: left });
+    this.setState({ spin: face() });
+    this.timer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) { clearInterval(this.timer); this.finish(g); return; }
+      this.setState({ spin: face() });
+    }, 80);
+  }
+  undo() {
+    const g = this.state.g;
+    if (this.state.spin || !g.hist.length) return;
+    const [y, r, e] = g.hist[g.hist.length - 1];
+    const next = { ...g, deck: g.deck.concat([[y, r]]), ev: g.ev.concat([e]), hist: g.hist.slice(0, -1) };
+    this.save(next);
+    this.setState({ g: next });
+  }
+  start() {
+    const g = { nums: this.state.draft, bal: this.state.draftBal, deck: [], ev: [], hist: [] };
+    this.save(g);
+    this.setState({ g, screen: 'play' });
+  }
+  renderVals() {
+    const { g, screen, spin, draft, draftBal, film, sound } = this.state;
+    const hist = g.hist, last = hist[hist.length - 1];
+    const y = spin ? spin.y : last ? last[0] : 1, r = spin ? spin.r : last ? last[1] : 1, e = spin ? spin.e : last ? last[2] : 'ship';
+    const ships = hist.filter((h) => h[2] === 'ship').length, attacks = Math.floor(ships / 7);
+    const landed = !!last && last[2] === 'ship' && ships % 7 === 0;
+    const pos = landed ? 7 : ships % 7, away = 7 - pos;
+    const total = last ? last[0] + last[1] : 0;
+    // Dice settle at slightly different angles each roll.
+    const turn = hist.length + (spin ? 1 : 0), rest = { 1: 0, 2: 4, 3: 8 };
+    const tilt = (k) => spin && spin.t > rest[k] ? `translateY(${-(spin.t % 3) * 9}px) rotate(${(spin.t * 47 + k * 60) % 360}deg)` : `rotate(${(turn * 37 * k) % 13 - 6}deg)`;
+    const die = (v, name, bg, low, pip, k) => ({
+      bg, label: name + ' die: ' + v, tilt: tilt(k),
+      shadow: `inset 0 -7px 10px ${low}, inset 0 4px 5px rgba(255,255,255,0.45), 0 14px 16px rgba(0,0,0,0.5)`,
+      pips: Array.from({ length: 9 }, (_, i) => PIPS[v].includes(i) ? { bg: pip, sh: 'inset 0 2px 3px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.3)' } : { bg: 'transparent', sh: 'none' })
+    });
+    const need = (h) => Math.max(1, h[1] - 1);
+    const level = (h) => EV[h[2]].track + ' level ' + need(h) + (need(h) < 5 ? ' or higher' : '');
+    let headline = 'Ready to roll', detail = 'The first roll starts the game.';
+    if (spin) { headline = 'Rolling'; detail = ''; }
+    else if (last) {
+      if (last[2] === 'ship') {
+        headline = landed ? 'The barbarians attack' : 'The ship advances';
+        detail = landed ? 'Settle the battle before anything else. The next ship starts a new voyage.' : 'Move the barbarians one space closer.';
+      } else {
+        headline = EV[last[2]].short + ', red ' + last[1] + ', yellow ' + last[0];
+        detail = 'Take a progress card if you have ' + level(last) + '.';
+      }
+      if (total === 7) detail += attacks ? ' Then move the robber.' : ' The robber stays put until the first attack.';
+    }
+    const move = !this.still();
+    const past = hist.slice(0, -1).reverse().map((h) => {
+      const ship = h[2] === 'ship';
+      return { red: h[1], yellow: h[0], icon: EV[h[2]].icon, color: ship ? '#eadfc6' : EV[h[2]].c, ink: ship ? '#17171a' : '#ffffff', dot: ship ? '#17171a' : EV[h[2]].c, label: EV[h[2]].name + ', red ' + h[1] + ', yellow ' + h[0] };
+    });
+    // The crew grows and gets rowdier as the ship closes in.
+    const crew = CREW_X.slice(0, CREW[pos]).map((x, i) => ({ at: `translate(${x} ${152 - (i % 2) * 2}) scale(1.08)`, d: FOLK[i % 3],
+      anim: !move ? 'none' : `${pos < 4 ? 'sway' : 'hop'} ${(pos < 4 ? 0.9 : 0.62 - pos * 0.05) + (i % 4) * 0.05}s ${-(i * 0.17).toFixed(2)}s ease-in-out infinite alternate` }));
+    const raiders = CREW_X.map((_, i) => ({ to: `translate(${((1056 + i * 12.5 - 960) / 1.28).toFixed(1)}px, ${i % 2 ? 206 : 197}px) scale(0.92)`, d: FOLK[i % 3],
+      run: 'none', anim: move ? `hop ${0.26 + (i % 4) * 0.05}s ${-(i * 0.13).toFixed(2)}s ease-in-out infinite alternate` : 'none' }));
+    const fires = [[1052, 150, 0.9], [1088, 118, 1.15], [1124, 148, 1], [1070, 176, 0.75], [1108, 178, 0.8]].map(([x, fy, k], i) => ({ at: `translate(${x} ${fy}) scale(${k})`,
+      grow: 'none', anim: move ? `flick ${0.24 + i * 0.04}s ease-in-out infinite alternate` : 'none' }));
+    const smoke = [[1080, 92, 1], [1104, 66, 1.25], [1066, 48, 1.4], [1118, 28, 1.6]].map(([x, sy, k], i) => ({ at: `translate(${x} ${sy}) scale(${k})`, o: 0.62 - i * 0.12,
+      anim: move ? `smoke ${2.4 + i * 0.5}s ease-in-out infinite alternate` : 'none' }));
+    // Raid scene. Entrances run only while it plays; the poster shows the finished frame.
+    const run = film === 'run', go = (a) => run ? a : 'none', rnd = seeded(41);
+    const horde = Array.from({ length: 16 }, (_, i) => {
+      const wx = 640 + i * 27 + rnd(14), wy = 598 + (i * 37) % 38;
+      return { to: `translate(${((wx - 400) / 2.6).toFixed(1)}px, ${(184 + (wy - 604) / 2.6).toFixed(1)}px) scale(${(0.88 + (wy - 598) / 200).toFixed(2)})`, d: FOLK[i % 3],
+        run: go(`run${i} 2.2s ${(3.2 + i * 0.14).toFixed(2)}s ease-in-out backwards`), anim: go(`hop ${0.24 + (i % 4) * 0.05}s ${-(i * 0.13).toFixed(2)}s ease-in-out infinite alternate`) };
+    });
+    const ffires = [[793, 392, 2.2], [866, 456, 1.7], [970, 372, 2.4], [1066, 232, 2.8], [1140, 454, 2], [1238, 380, 2.3], [900, 596, 1.8], [1050, 456, 1.6], [1180, 600, 2.1]].map(([x, fy, k], i) => ({ at: `translate(${x} ${fy}) scale(${k})`,
+      grow: go(`grow 0.7s ${(4.7 + i * 0.28).toFixed(2)}s ease-out backwards`), anim: go(`flick ${0.22 + i * 0.03}s ease-in-out infinite alternate`) }));
+    const fsmoke = [[800, 310, 3], [980, 280, 3.6], [1080, 150, 4.4], [1240, 290, 3.4], [1010, 90, 5], [1170, 60, 5.4]].map(([x, sy, k], i) => ({ at: `translate(${x} ${sy}) scale(${k})`, o: 0.6 - i * 0.05,
+      anim: go(`dawn 1.6s ${(5.2 + i * 0.3).toFixed(1)}s backwards, smoke ${3 + i * 0.4}s ease-in-out infinite alternate`) }));
+    const shots = [[793, 398], [842, 470], [900, 455], [958, 380], [1012, 470], [1062, 250], [1110, 460], [1160, 470], [1230, 390], [880, 560], [1040, 540], [1130, 560]].map(([x, ay], i) => {
+      const at = `1.15s ${(3.5 + i * 0.19).toFixed(2)}s`;
+      return { at: `translate(${x} ${ay})`, x: go(`shotx ${at} linear backwards`), y: go(`shoty ${at} ease-in-out backwards`) };
+    });
+    const embers = Array.from({ length: 26 }, (_, i) => ({ x: 640 + rnd(620), y: 250 + rnd(360), r: 1.5 + rnd(3), anim: go(`ember ${2 + rnd(20) / 10}s ${(4.6 + rnd(30) / 10).toFixed(1)}s linear infinite backwards`) }));
+    const tab = (id, label) => { const on = screen === id; return { label, on, bg: on ? '#f6ecd9' : 'rgba(0,0,0,0.25)', fg: on ? '#2c190e' : '#f6ecd9', line: on ? '#f6ecd9' : '#8a6a47', go: () => this.setState({ screen: id, draft: g.nums, draftBal: g.bal }) }; };
+    const pick = (n) => {
+      const on = draft.includes(n), locked = n === 7;
+      return { n, on, locked, cursor: locked ? 'default' : 'pointer', label: n + (locked ? ', always in play' : on ? ', in play' : ', out of play'), fg: on ? '#ffffff' : '#c4ab88', sh: on ? '0 2px 4px rgba(0,0,0,0.75)' : 'none',
+        bg: on ? `linear-gradient(150deg, rgba(255,255,255,0.14), rgba(0,0,0,0.3)), ${heat(n)}` : 'rgba(0,0,0,0.42)',
+        flip: () => { if (!locked) this.setState({ draft: on ? draft.filter((v) => v !== n) : draft.concat([n]).sort((a, b) => a - b) }); } };
+    };
+    return {
+      isPlay: screen === 'play', isSetup: screen === 'setup',
+      film: !!film, filmOpacity: film === 'out' ? 0 : 1, filmIn: go('dawn 0.5s'), push: go('push 10.5s ease-in both'), shake: go('quake 0.35s 3s 3, quake 0.3s 6.3s 5'),
+      flash: go('flash 0.6s 3s, flash 0.9s 6.3s'), titleAnim: go('boom 0.7s 0.9s ease-out backwards'), sailAnim: go('sail 3.1s cubic-bezier(0.2,0.55,0.4,1) backwards'), bobAnim: go('bob 1.1s ease-in-out 6 alternate'), farAnim: go('far 10s linear'), glow: go('dawn 2.5s 4.6s backwards'),
+      fleet: [{ at: 'translate(120 366) scale(0.52)' }, { at: 'translate(596 386) scale(0.38)' }], fort: FORT, horde, ffires, fsmoke, shots, embers,
+      filmLabel: film === 'hold' ? 'Play the raid with sound' : 'Skip', filmGo: () => { if (film === 'hold') { this.snd.wake(); this.startRaid(); } else this.endRaid(); },
+      replay: () => { this.snd.wake(); this.startRaid(); },
+      soundOn: sound, soundText: sound ? 'Sound on' : 'Sound off', soundIcon: sound ? 'M13.500 7.500a4 4 0 0 1 0 5M15.800 5a7.500 7.500 0 0 1 0 10' : 'M13.500 7.500l4.500 5M18 7.500l-4.500 5',
+      flipSound: () => { this.snd.set(!sound); this.setState({ sound: !sound }); try { localStorage.setItem(KEY + '-sound', sound ? 'off' : 'on'); } catch (err) { /* not remembered */ } },
+      landed, crew, raiders, fires, smoke, past,
+      quake: 'none', dawn: 'none',
+      dread: [0, 0, 0.08, 0.16, 0.26, 0.36, 0.46, 0.5][pos], torch: pos >= 4 ? 1 : 0, lantern: [0.6, 0.65, 0.7, 0.78, 0.86, 0.94, 1, 0.5][pos],
+      lamps: [[1042, 158], [1136, 158], [1088, 128], [1088, 176]].map(([x, ly]) => ({ at: `translate(${x} ${ly})` })),
+      stripRef: this.stripRef, older: () => this.slide(-1), newer: () => this.slide(1),
+      wheel: (ev) => { if (this.strip && Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) this.strip.scrollLeft += ev.deltaY; },
+      tabs: [tab('play', 'Table'), tab('setup', 'New game')],
+      tiles: TILES,
+      stops: Array.from({ length: 8 }, (_, i) => ({ x: 64 + i * 128, f: i <= pos ? '#f6ecd9' : '#174660' })),
+      shields: [-32, -16, 0, 16, 32].map((x, i) => ({ x, f: i % 2 ? '#8a7a5c' : '#7c2018' })),
+      shipAt: `translate(${Math.max(88, 64 + pos * 128)}px, 2px)`, shipMove: this.still() ? 'none' : 'transform 0.9s ease',
+      shipText: landed ? 'The barbarians have landed' : 'Barbarians land in ' + away + (away === 1 ? ' more ship' : ' more ships'),
+      total: spin ? y + r : last ? total : '–',
+      dice: [die(r, 'Red', 'radial-gradient(circle at 32% 24%, #df5546, #a8261b 58%, #6d120b)', 'rgba(50,0,0,0.55)', '#fff4e2', 2), die(y, 'Yellow', 'radial-gradient(circle at 32% 24%, #ffd866, #e2a713 58%, #a87205)', 'rgba(95,55,0,0.5)', '#24170a', 1)],
+      eventIcon: EV[e].icon, eventColor: EV[e].die || EV[e].c, eventLabel: 'Ship die: ' + EV[e].name, eventTilt: tilt(3),
+      headline, detail,
+      roll: () => this.roll(), undo: () => this.undo(), start: () => this.start(),
+      pickRows: [{ lift: '0', items: [3, 5, 7, 9, 11].map(pick) }, { lift: 'clamp(-34px, -3.4vw, -11px)', items: [2, 4, 6, 8, 10, 12].map(pick) }],
+      draftBal, flipBal: () => this.setState({ draftBal: !draftBal })
+    };
+  }
+}
+</script>
+</body>
+</html>
