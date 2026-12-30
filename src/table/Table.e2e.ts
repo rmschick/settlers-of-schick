@@ -14,14 +14,14 @@ async function expectDice(page: Page, [yellow, red]: Roll) {
 }
 
 test('opens on a fresh game', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await expect(headline(page)).toHaveText('Ready to roll')
   await expect(page.getByText('Barbarians land in 7 more ships')).toBeVisible()
   await expect(stops(page)).toHaveCount(0)
 })
 
 test('acceptance 5: refreshing during the animation shows the saved result', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   for (let count = 1; count <= 3; count++) {
     await rollButton(page).click()
     await expect(headline(page)).toHaveText('Rolling')
@@ -38,7 +38,7 @@ test('acceptance 5: refreshing during the animation shows the saved result', asy
 })
 
 test('clicking Roll twice only rolls once', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await rollButton(page).dblclick()
   await expect(headline(page)).not.toHaveText(/Rolling|Ready/)
   expect((await savedGame(page)).history).toHaveLength(1)
@@ -136,7 +136,7 @@ test('keeps playing when storage is blocked', async ({ page }) => {
       },
     })
   })
-  await page.goto('/')
+  await page.goto('./')
   await rollButton(page).click()
   await expect(headline(page)).not.toHaveText(/Rolling|Ready/)
   await rollButton(page).click()

@@ -19,7 +19,7 @@ for (const [name, saved] of Object.entries(BAD_SAVES)) {
   test(`acceptance 10: opens a fresh game from ${name}`, async ({ page }) => {
     const crashes: Error[] = []
     page.on('pageerror', (error) => crashes.push(error))
-    await page.goto('/')
+    await page.goto('./')
     await page.evaluate(([key, value]) => localStorage.setItem(key, value), [KEY, saved] as const)
     await page.reload()
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Ready to roll')
