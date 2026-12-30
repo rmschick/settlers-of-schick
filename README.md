@@ -13,11 +13,14 @@ Needs Node 24 or newer.
 npm install
 npm run dev     # open the app locally
 npm test        # unit tests
-npm run check   # lint, types, tests and a production build
+npm run test:browser   # browser tests, using your installed Chrome
+npm run check   # lint, types, both kinds of tests and a production build
 ```
 
 ## Layout
 
 - `src/game/`: the game rules, as pure functions with no React. The random source is passed in.
+- `src/table/`: the table screen.
+- `src/art/`: artwork copied from the prototype.
 - `src/random.ts`: the crypto random source used for real rolls.
-- `*.test.ts`: unit tests, beside the code they test. Tests for the spec's acceptance tests carry their numbers.
+- `*.test.ts` and `*.e2e.ts`: unit and browser tests, beside the code they test. Tests for the spec's acceptance tests carry their numbers.

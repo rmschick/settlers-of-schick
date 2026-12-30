@@ -1,14 +1,7 @@
 import { roll } from './game'
 import type { Face, Game, RandomInt, Roll } from './types'
 
-/** A repeatable random source, copied from the prototype. */
-export const seeded = (start: number): RandomInt => {
-  let seed = start
-  return (max) => {
-    seed = (seed * 48271) % 2147483647
-    return Math.floor((seed / 2147483647) * max)
-  }
-}
+export { seeded } from '../seeded'
 
 /** Rolls a game several times. */
 export function rollMany(game: Game, times: number, random: RandomInt): Game {
