@@ -8,16 +8,22 @@ import { Tray } from './Tray'
 import './table.css'
 
 type TableProps = Pick<GameControls, 'game' | 'spin' | 'roll' | 'undo'> & {
+  /** Plays the raid scene once more. */
+  replayRaid: () => void
+  /** True while the raid covers the table. */
+  raidOpen: boolean
   /** Lets the app move keyboard focus here when a new game starts. */
   headlineRef: Ref<HTMLHeadingElement>
 }
 
 /** The main screen: map, dice, result, buttons and earlier rolls. */
-export function Table({ game, spin, roll, undo, headlineRef }: TableProps) {
+export function Table({ game, spin, roll, undo, replayRaid, raidOpen, headlineRef }: TableProps) {
   const { history } = game
   const last = history.at(-1)
+  const current = voyage(history)
   const { headline, detail } = spin ? { headline: 'Rolling', detail: '' } : resultText(history)
-  const announcement = spin || !last ? '' : `Total ${last[0] + last[1]}. ${headline}. ${detail}`
+  // Held back during the raid, so it is read out when people can hear it.
+  const announcement = spin || raidOpen || !last ? '' : `Total ${last[0] + last[1]}. ${headline}. ${detail}`
 
   return (
     <>
@@ -39,7 +45,12 @@ export function Table({ game, spin, roll, undo, headlineRef }: TableProps) {
               Undo
             </button>
           </div>
-          <div className="ships-left">{shipText(voyage(history))}</div>
+          <div className="ships-left">{shipText(current)}</div>
+          {current.landed && (
+            <button type="button" className="button-replay" onClick={replayRaid}>
+              Watch the raid again
+            </button>
+          )}
           {/* Read out once the dice settle, instead of every number they pass through. */}
           <p role="status" className="visually-hidden">
             {announcement}

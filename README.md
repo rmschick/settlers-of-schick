@@ -21,6 +21,7 @@ npm run check   # lint, types, both kinds of tests and a production build
 
 - `src/game/`: the game rules, as pure functions with no React. The random source is passed in.
 - `src/table/` and `src/newgame/`: the two screens.
+- `src/raid/` and `src/sound/`: the raid scene and every sound.
 - `src/art/`: artwork copied from the prototype.
 - `src/random.ts`: the crypto random source used for real rolls.
 - `*.test.ts` and `*.e2e.ts`: unit and browser tests, beside the code they test. Tests for the spec's acceptance tests carry their numbers.

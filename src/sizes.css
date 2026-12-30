@@ -53,7 +53,7 @@
     --room: clamp(0px, 100svh - 510px, 130px);
     --tight: clamp(0px, 100svh - 380px, 130px);
 
-    --map-min: min(var(--map-full), 40px + var(--tight) * 0.35);
+    --map-min: 36px;
     --play-wrap: nowrap;
 
     --bar-pad: calc(6px + var(--room) * 0.0462);

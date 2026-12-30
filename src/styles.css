@@ -57,11 +57,17 @@ button {
 
 .header h1 {
   margin: 0;
-  flex: 1 1 200px;
+  flex: 1 0 auto;
   font-family: var(--title-font);
   font-weight: 700;
   font-size: var(--title-size);
   line-height: 1.1;
+}
+
+/* One group, so on phones the buttons share a row under the title. */
+.header-buttons {
+  display: flex;
+  gap: 8px;
 }
 
 .header-button {
@@ -74,10 +80,23 @@ button {
   font: 700 17px var(--text-font);
 }
 
-.header-button[aria-pressed='true'] {
+.header-button[aria-pressed='true']:not(.sound-switch) {
   border-color: var(--cream);
   background: var(--cream);
   color: #2c190e;
+}
+
+.sound-switch {
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 359px) {
+  .header-button {
+    padding: 0 8px;
+  }
 }
 
 .visually-hidden {
