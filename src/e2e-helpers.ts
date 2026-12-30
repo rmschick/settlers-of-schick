@@ -11,7 +11,7 @@ export const savedGame = (page: Page): Promise<Game> =>
 
 /** Opens the app on a given game. */
 export async function openWith(page: Page, game: Game) {
-  await page.goto('/')
+  await page.goto('./')
   await page.evaluate(([key, value]) => localStorage.setItem(key, value), [KEY, JSON.stringify(game)] as const)
   await page.reload()
 }
