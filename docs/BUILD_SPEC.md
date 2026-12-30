@@ -137,7 +137,8 @@ Afterward the table shows the ship landed and the town burning until the next ro
 - iPhone: Share, then Add to Home Screen in Safari. Include the Apple touch icon.
 - Works offline after the first visit.
 - An update must never erase a game in progress. Load the new version on the next launch, not mid-game.
-- On laptop and desktop windows, the whole table fits with no page scrolling, including the full history track. This holds at 1280 x 585, 1366 x 650, 1280 x 720, 1536 x 730 and 1920 x 950.
+- On laptop and desktop windows, the whole table fits with no page scrolling, including the full history track. This holds at 1280 x 585, 1366 x 650, 1280 x 720, 1536 x 730, 1920 x 950 and 1920 x 1080.
+- On windows larger than 1280 x 860, the tray, total, dice, result text and buttons grow with the window. The map keeps to about a third of the height.
 - When height is short, the map shrinks first, then spacing, then the tray and dice. The map is never stretched or cropped. Extra sea on the left and land on the right fill the width.
 - Buttons stay at least 44 px tall and text at least 16 px.
 - On phones, Roll is visible without scrolling, and nothing scrolls sideways. The page may scroll to reach the history track.
