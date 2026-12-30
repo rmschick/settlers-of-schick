@@ -1,6 +1,7 @@
 import type { Face, Roll } from './types'
 import { voyage, type Voyage } from './voyage'
 
+/** What the table says after a roll: the result, then what players should do. */
 export type ResultText = { headline: string; detail: string }
 
 const GATES: Record<Exclude<Face, 'ship'>, { color: string; track: string }> = {

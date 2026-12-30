@@ -3,6 +3,7 @@ import type { Roll } from './types'
 /** Ships needed to reach the town. */
 export const VOYAGE_LENGTH = 7
 
+/** Where the barbarian ship is. Always worked out from the rolls, so it can't drift from them. */
 export type Voyage = {
   /** Spaces sailed, 0 to 7. It is 7 only while the ship is at the town. */
   space: number

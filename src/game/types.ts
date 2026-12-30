@@ -1,3 +1,4 @@
+/** One side of the ship/gate die: the black ship, or a gate named for its city track. */
 export type Face = 'ship' | 'trade' | 'politics' | 'science'
 
 /** One yellow die and one red die. */
