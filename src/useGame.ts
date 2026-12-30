@@ -18,13 +18,28 @@ export type GameControls = {
   start: (nums: number[], evenShip: boolean) => void
 }
 
+/** What else happens around a roll, such as sound. */
+export type RollEvents = {
+  /** Called once the new roll is saved, as the dice start to tumble. */
+  onRolled: () => void
+  /** Called when the dice settle, with the game as it now stands. */
+  onSettled: (rolled: Game) => void
+}
+
 /** Holds the game, saves every change, and runs the dice animation. */
-export function useGame(): GameControls {
+export function useGame({ onRolled, onSettled }: RollEvents): GameControls {
   const [game, setGame] = useState(loadGame)
   const [spin, setSpin] = useState<Spin | null>(null)
   const timer = useRef<number | undefined>(undefined)
 
   useEffect(() => () => clearInterval(timer.current), [])
+
+  /** Shows the rolled game. */
+  const settle = (rolled: Game) => {
+    setSpin(null)
+    setGame(rolled)
+    onSettled(rolled)
+  }
 
   /** Runs the animation, then shows the rolled game. */
   const tumble = (rolled: Game) => {
@@ -38,8 +53,7 @@ export function useGame(): GameControls {
         return
       }
       clearInterval(timer.current)
-      setSpin(null)
-      setGame(rolled)
+      settle(rolled)
     }, TUMBLE_MS)
   }
 
@@ -48,7 +62,8 @@ export function useGame(): GameControls {
     const rolled = roll(game, cryptoInt)
     // Saved before the tumble, so a refresh can't change the result.
     saveGame(rolled)
-    if (prefersReducedMotion()) setGame(rolled)
+    onRolled()
+    if (prefersReducedMotion()) settle(rolled)
     else tumble(rolled)
   }
 

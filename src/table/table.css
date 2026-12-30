@@ -211,6 +211,17 @@
   color: var(--sand);
 }
 
+.button-replay {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #a5835a;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--cream);
+  font: 700 17px var(--text-font);
+}
+
 /* History track */
 
 .history {

@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 import { newGame } from './game/game'
-import { openWith, rollButton, savedGame } from './e2e-helpers'
+import { gameWith, openWith, rollButton, savedGame, ships } from './e2e-helpers'
 
 /** Everything the app may say. Any other text or label fails the test, whatever it reveals. */
 const ALLOWED = [
+  'Sound on', 'Sound off', 'Watch the raid again', 'Skip',
   'Settlers of Schick', 'Table', 'New game', 'Roll', 'Undo', 'Rolling', '–',
   'Barbarian ship', 'Earlier rolls, newest on the right', 'Scroll to older rolls', 'Scroll to newer rolls',
   'Ready to roll', 'The first roll starts the game.',
@@ -89,5 +90,12 @@ test('acceptance 7: nothing reveals the deck while the dice tumble', async ({ pa
   await openWith(page, newGame())
   await rollButton(page).click()
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('Rolling')
+  expect(surprises(await everythingSaid(page))).toEqual([])
+})
+
+test('acceptance 7: nothing reveals the deck during the raid', async ({ page }) => {
+  await openWith(page, gameWith(ships(6), [5, 3, 'ship']))
+  await rollButton(page).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
   expect(surprises(await everythingSaid(page))).toEqual([])
 })
