@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { newGame, roll, undo } from '../src/game/game'
-import { rollMany, seeded } from './helpers'
+import { newGame, roll, undo } from './game'
+import { rollMany, seeded } from './test-helpers'
 
 describe.each([
   ['random', false],

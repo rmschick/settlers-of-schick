@@ -1,5 +1,5 @@
-import { roll } from '../src/game/game'
-import type { Face, Game, RandomInt, Roll } from '../src/game/types'
+import { roll } from './game'
+import type { Face, Game, RandomInt, Roll } from './types'
 
 /** A repeatable random source, copied from the prototype. */
 export const seeded = (start: number): RandomInt => {
@@ -23,3 +23,6 @@ export const share = (total: number): number => 6 - Math.abs(7 - total)
 /** A history of the given ship die faces, all with the same number dice. */
 export const historyOf = (faces: Face[], yellow = 2, red = 3): Roll[] =>
   faces.map((face) => [yellow, red, face])
+
+/** A run of ship faces. */
+export const ships = (count: number): Face[] => Array.from({ length: count }, () => 'ship')

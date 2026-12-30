@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { newGame, undo } from '../src/game/game'
-import { parseGame, restoreGame } from '../src/game/saved'
-import { rollMany, seeded } from './helpers'
+import { newGame, undo } from './game'
+import { parseGame, restoreGame } from './saved'
+import { rollMany, seeded } from './test-helpers'
 
 const game = rollMany(newGame([2, 6, 7, 8], true), 25, seeded(4))
 const broken = (change: object) => JSON.stringify({ ...game, ...change })

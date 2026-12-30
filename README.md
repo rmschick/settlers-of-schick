@@ -20,4 +20,4 @@ npm run check   # lint, types, tests and a production build
 
 - `src/game/`: the game rules, as pure functions with no React. The random source is passed in.
 - `src/random.ts`: the crypto random source used for real rolls.
-- `tests/`: unit tests, named after the acceptance tests in the spec.
+- `*.test.ts`: unit tests, beside the code they test. Tests for the spec's acceptance tests carry their numbers.

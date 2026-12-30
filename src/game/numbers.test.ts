@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { newGame } from '../src/game/game'
-import { DEFAULT_NUMS, toggleNum } from '../src/game/numbers'
+import { newGame } from './game'
+import { DEFAULT_NUMS, toggleNum } from './numbers'
 
 describe('acceptance 8: 7 cannot be turned off', () => {
   it('ignores a toggle of 7', () => {

@@ -1,24 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { resultText, shipText } from '../src/game/text'
-import type { Face } from '../src/game/types'
-import { voyage } from '../src/game/voyage'
-import { historyOf } from './helpers'
+import { historyOf, ships } from './test-helpers'
+import { resultText, shipText } from './text'
+import { voyage } from './voyage'
 
-const ships = (count: number): Face[] => Array.from({ length: count }, () => 'ship')
-
-describe('voyage', () => {
-  it('counts spaces from ships only', () => {
-    expect(voyage([])).toEqual({ space: 0, shipsLeft: 7, attacks: 0, landed: false })
-    expect(voyage(historyOf(['ship', 'trade', 'ship']))).toMatchObject({ space: 2, shipsLeft: 5 })
-  })
-
-  it('lands on the seventh ship and stays until the next roll', () => {
-    expect(voyage(historyOf(ships(7)))).toEqual({ space: 7, shipsLeft: 0, attacks: 1, landed: true })
-    expect(voyage(historyOf([...ships(7), 'trade']))).toMatchObject({ space: 0, landed: false })
-    expect(voyage(historyOf(ships(8)))).toMatchObject({ space: 1, landed: false })
-    expect(voyage(historyOf(ships(14)))).toMatchObject({ attacks: 2, landed: true })
-  })
-
+describe('shipText', () => {
   it('says how many ships are left', () => {
     expect(shipText(voyage([]))).toBe('Barbarians land in 7 more ships')
     expect(shipText(voyage(historyOf(ships(6))))).toBe('Barbarians land in 1 more ship')

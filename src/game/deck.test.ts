@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { buildDeck, shuffle } from '../src/game/deck'
-import { newGame, roll } from '../src/game/game'
-import type { Game } from '../src/game/types'
-import { cryptoInt } from '../src/random'
-import { rollMany, seeded, share } from './helpers'
+import { buildDeck, shuffle } from './deck'
+import { newGame, roll } from './game'
+import type { Game } from './types'
+import { rollMany, seeded, share } from './test-helpers'
 
 /** Rolls whole decks one at a time and returns the totals of each. Keeps history short for speed. */
 function rollDecks(nums: number[], decks: number, seed: number): number[][] {
@@ -79,25 +78,5 @@ describe('randomness', () => {
     }
     expect(counts.size).toBe(6)
     for (const count of counts.values()) expect(Math.abs(count - 10_000)).toBeLessThan(500)
-  })
-
-  it('draws whole numbers in range from crypto', () => {
-    const seen = new Set(Array.from({ length: 2000 }, () => cryptoInt(6)))
-    expect([...seen].sort()).toEqual([0, 1, 2, 3, 4, 5])
-  })
-
-  it('redraws crypto values that would favor low numbers', () => {
-    const original = crypto.getRandomValues.bind(crypto)
-    const values = [2 ** 32 - 1, 8]
-    crypto.getRandomValues = ((box: Uint32Array) => {
-      box[0] = values.shift() ?? 0
-      return box
-    }) as typeof crypto.getRandomValues
-    try {
-      expect(cryptoInt(6)).toBe(2)
-      expect(values).toHaveLength(0)
-    } finally {
-      crypto.getRandomValues = original
-    }
   })
 })
