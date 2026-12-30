@@ -115,6 +115,14 @@ Full screen, 10.5 seconds, starts when the seventh ship settles. It closes by it
 | 6.3 s | Second flash and longer shake | Crash |
 | 7.4 s | Castle ablaze | Final horn and trumpet |
 
+Framing, at every window size:
+
+- The whole ship, every raider from head to foot, the beach and the whole castle with its flames stay visible between the black bars, even at the end of the slow zoom.
+- The picture is never stretched, and leftover space shows more of the scene. Wide windows get more sea and hills on the left, and more land and wall on the right. Tall windows get more sky above, and more sea and sand below.
+- The title never covers the ship or the castle. It gets smaller on short windows.
+- The black bars stay slim. Skip is at least 44 px tall and sits inside the bottom bar.
+- This differs from the prototype, which cropped the picture to fill the window.
+
 Afterward the table shows the ship landed and the town burning until the next roll, with a "Watch the raid again" button. The scene does not say who won the battle.
 
 ## Sound
