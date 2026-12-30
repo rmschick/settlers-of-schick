@@ -21,3 +21,24 @@ export function saveGame(game: Game): void {
     // Storage is blocked or full. The game still works until the page closes.
   }
 }
+
+const SOUND_KEY = 'settlers-of-schick-sound'
+
+/** Whether sound is on. It is unless someone turned it off. */
+export function loadSoundOn(): boolean {
+  try {
+    return localStorage.getItem(SOUND_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+
+/** Remembers the sound setting. It is kept apart from the game, so a new game doesn't change it. */
+export function saveSoundOn(on: boolean): void {
+  if (on === undefined) throw new Error('on is required')
+  try {
+    localStorage.setItem(SOUND_KEY, on ? 'on' : 'off')
+  } catch {
+    // Storage is blocked. The setting lasts until the page closes.
+  }
+}
