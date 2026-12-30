@@ -1,18 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { newGame } from '../game/game'
-import type { Face, Game, Roll } from '../game/types'
-import { openWith, rollButton, savedGame } from '../e2e-helpers'
-
-/** A game with these rolls behind it, and the next roll already decided. */
-const gameWith = (history: Roll[], [yellow, red, face]: Roll): Game => ({
-  ...newGame(),
-  deck: [[yellow, red]],
-  shipBag: [face],
-  history,
-})
-
-const rolls = (faces: Face[]): Roll[] => faces.map((face, i) => [1 + (i % 6), 4, face])
-const ships = (count: number) => rolls(Array.from({ length: count }, () => 'ship' as const))
+import type { Roll } from '../game/types'
+import { gameWith, openWith, rollButton, rolls, savedGame, ships } from '../e2e-helpers'
 
 const headline = (page: Page) => page.getByRole('heading', { level: 2 })
 const stops = (page: Page) => page.getByRole('group', { name: /Earlier rolls/ }).getByRole('img')
@@ -75,6 +64,8 @@ test('the seventh ship lands, stays after a refresh, and leaves on the next roll
   await openWith(page, { ...gameWith(ships(6), [5, 3, 'ship']), deck: [[4, 4], [5, 3]], shipBag: ['trade', 'ship'] })
   await expect(page.locator('.ships-left')).toHaveText('Barbarians land in 1 more ship')
   await rollButton(page).click()
+  await page.getByRole('button', { name: 'Skip' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(headline(page)).toHaveText('The barbarians attack')
   await expect(page.getByRole('img', { name: 'The barbarians have landed' })).toBeVisible()
   await page.reload()

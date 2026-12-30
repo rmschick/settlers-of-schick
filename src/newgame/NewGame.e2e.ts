@@ -79,6 +79,8 @@ test('a roll still tumbling does not land in the new game', async ({ page }) => 
 test('works by keyboard alone', async ({ page }) => {
   await openWith(page, newGame())
   await openScreen(page)
+  // Past the sound switch, then onto the first tile.
+  await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
   await expect(tile(page, 3)).toBeFocused()
   await page.keyboard.press('Space')

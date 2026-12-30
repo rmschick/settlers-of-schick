@@ -9,14 +9,8 @@ const LONGEST: Game = {
   history: [...Array.from({ length: 40 }, (_, i): Roll => [1 + (i % 6), 4, i < 5 ? 'ship' : 'trade']), [3, 4, 'politics']],
 }
 
-/** Stands in for the sound button until step 4 adds it. */
-async function addSoundButton(page: Page) {
-  await page.locator('.header').evaluate((header) => {
-    const button = document.createElement('div')
-    button.style.cssText = 'width: 122px; height: 44px'
-    header.append(button)
-  })
-}
+/** An attack with a total of 7, which adds the robber note and "Watch the raid again". */
+const LANDED: Game = { ...newGame(), history: [...LONGEST.history, [2, 2, 'ship'], [3, 4, 'ship']] }
 
 /** How far the page can scroll each way. */
 const overflow = (page: Page) =>
@@ -52,11 +46,13 @@ async function expectReadable(page: Page) {
   expect(smallest.text).toBeGreaterThanOrEqual(16)
 }
 
-for (const [width, height] of [[1280, 585], [1366, 650], [1536, 730], [1280, 720], [1920, 950], [1920, 1080]] as const) {
+/** Laptop and desktop windows the whole table must fit. */
+const LAPTOPS = [[1280, 585], [1366, 650], [1536, 730], [1280, 720], [1920, 950], [1920, 1080]] as const
+
+for (const [width, height] of LAPTOPS) {
   test(`the whole table fits at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openWith(page, LONGEST)
-    await addSoundButton(page)
     await expect(page.getByText('The robber stays put until the first attack.').first()).toBeInViewport({ ratio: 1 })
     expect(await overflow(page)).toEqual({ down: 0, across: 0 })
     for (const part of ['.header', '.map', '.tray', '.result', '.button-undo', '.ships-left', '.history', '.strip']) {
@@ -68,11 +64,27 @@ for (const [width, height] of [[1280, 585], [1366, 650], [1536, 730], [1280, 720
   })
 }
 
+for (const [width, height] of LAPTOPS) {
+  test(`the table fits with "Watch the raid again" at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await openWith(page, LANDED)
+    await expect(page.locator('.result p')).toHaveText(/new voyage\. Then move the robber\.$/)
+    expect(await overflow(page)).toEqual({ down: 0, across: 0 })
+    for (const part of ['.header', '.map', '.tray', '.result', '.ships-left', '.button-replay', '.history', '.strip']) {
+      await expect(page.locator(part)).toBeInViewport({ ratio: 1 })
+    }
+    await expect(rollButton(page)).toBeInViewport({ ratio: 1 })
+    await expectWholeMap(page)
+    await expectReadable(page)
+  })
+}
+
 for (const [width, height] of [[390, 844], [390, 664], [375, 553], [844, 390]] as const) {
   test(`Roll shows without scrolling on a ${width} x ${height} phone`, async ({ page }) => {
     await page.setViewportSize({ width, height })
+    await openWith(page, LANDED)
+    await expect(rollButton(page)).toBeInViewport({ ratio: 1 })
     await openWith(page, LONGEST)
-    await addSoundButton(page)
     await expect(rollButton(page)).toBeInViewport({ ratio: 1 })
     expect((await overflow(page)).across).toBe(0)
     await expectWholeMap(page)
@@ -108,4 +120,17 @@ test('the table grows on a large window, and the map keeps to about a third', as
   const map = (await size('.map')).height / 1080
   expect(map).toBeGreaterThan(0.3)
   expect(map).toBeLessThan(0.36)
+})
+
+test('on a phone the header buttons share one row under the title', async ({ page }) => {
+  for (const width of [390, 360, 320]) {
+    await page.setViewportSize({ width, height: 700 })
+    await openWith(page, LONGEST)
+    const title = await page.locator('h1').boundingBox()
+    const buttons = await page.locator('.header button').evaluateAll((all) => all.map((b) => b.getBoundingClientRect().y))
+    expect(buttons).toHaveLength(3)
+    expect(new Set(buttons).size).toBe(1)
+    expect(buttons[0]).toBeGreaterThan((title?.y ?? Infinity) + (title?.height ?? 0))
+    expect((await overflow(page)).across).toBe(0)
+  }
 })
