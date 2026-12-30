@@ -5,6 +5,13 @@ import type { Face, Game, Roll } from './game/types'
 /** Where the app keeps the game in the browser. */
 export const KEY = 'settlers-of-schick'
 
+/** iPhone windows as Safari leaves them with its toolbars showing. The last is a phone on its side. */
+export const PHONES = [[430, 775], [393, 660], [390, 664], [375, 553], [932, 380]] as const
+
+/** The key that moves to the next button. On a Mac, Safari's plain Tab passes over buttons, as macOS sets it. */
+export const tabKey = (browserName: string) =>
+  browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+
 /** The game in the browser's storage. */
 export const savedGame = (page: Page): Promise<Game> =>
   page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null') as Game, KEY)

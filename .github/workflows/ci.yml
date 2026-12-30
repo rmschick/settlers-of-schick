@@ -25,6 +25,11 @@ jobs:
 
   browser:
     runs-on: ubuntu-latest
+    strategy:
+      # One browser failing shouldn't hide what the other one finds.
+      fail-fast: false
+      matrix:
+        browser: [chrome, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,5 +37,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Uses the Chrome that comes with the runner.
-      - run: npm run test:browser
+      # Chrome comes with the runner. WebKit doesn't.
+      - if: matrix.browser == 'webkit'
+        run: npx playwright install --with-deps webkit
+      - run: npm run test:browser -- --project=${{ matrix.browser }}

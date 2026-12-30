@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { gameWith, openWith, rollButton, savedGame, ships } from '../e2e-helpers'
+import { gameWith, openWith, rollButton, savedGame, ships, tabKey } from '../e2e-helpers'
 import type { Game } from '../game/types'
 import { listen, loudness, notes } from '../sound/e2e-listen'
 
@@ -57,7 +57,7 @@ test('acceptance 6: the raid closes by itself after 10.5 seconds', async ({ page
   await expectBurningTown(page)
 })
 
-test('the raid takes focus, Escape skips it, and focus goes back', async ({ page }) => {
+test('the raid takes focus, Escape skips it, and focus goes back', async ({ page, browserName }) => {
   await openWith(page, SIX_SHIPS)
   await rollButton(page).focus()
   await page.keyboard.press('Enter')
@@ -69,14 +69,14 @@ test('the raid takes focus, Escape skips it, and focus goes back', async ({ page
   await replay(page).focus()
   await page.keyboard.press('Enter')
   await expect(raid(page)).toBeFocused()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(skip(page)).toBeFocused()
   await page.keyboard.press('Enter')
   await expectBurningTown(page)
   await expect(replay(page)).toBeFocused()
 })
 
-test('Roll cannot be reached behind the raid', async ({ page }) => {
+test('Roll cannot be reached behind the raid', async ({ page, browserName }) => {
   await openWith(page, SIX_SHIPS)
   const box = await rollButton(page).boundingBox()
   if (!box) throw new Error('Roll is not on screen')
@@ -88,7 +88,7 @@ test('Roll cannot be reached behind the raid', async ({ page }) => {
   await page.keyboard.press('Enter')
   await page.keyboard.press('Space')
   for (let i = 0; i < 6; i++) {
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(tabKey(browserName))
     expect(await page.evaluate(() => document.activeElement?.closest('.app'))).toBeNull()
   }
   // Even a click sent straight to the button does nothing.
