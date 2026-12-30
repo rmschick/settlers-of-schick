@@ -103,5 +103,39 @@ function buildTiles(): Tile[] {
   return out
 }
 
+/** Extra tiles on each side of the map, enough for a very wide, short window. */
+const EXTRA_COLUMNS = 17
+const EXTRA_LAND: Terrain[] = ['forest', 'field', 'rock', 'pasture', 'clay']
+
+/**
+ * Sea to the left of the map and land to the right, for when the map is shorter than the window is wide.
+ * It has its own random source, so the original tiles stay exactly as approved.
+ */
+function buildExtraTiles(): Tile[] {
+  const q = seeded(53)
+  const tile = (kind: Terrain, paint: string, x: number, y: number): Tile => ({
+    at: `translate(${x} ${y})`,
+    fill: `url(#t-${paint})`,
+    art: terrain[kind](q),
+  })
+  // Neighbors always differ, because touching tiles are never a multiple of five apart in the list.
+  const land = (step: number, x: number, y: number) => {
+    const kind = cycle(EXTRA_LAND, step)
+    return tile(kind, kind, x, y)
+  }
+  return Array.from({ length: EXTRA_COLUMNS }, (_, i) => {
+    const left = -(i + 1) * 128
+    const right = (i + 11) * 128
+    return [
+      tile('sea', 'deep', left, 39),
+      tile('sea', 'sea', left + 64, 150),
+      tile('sea', 'deep', left, 261),
+      land(i * 2 + 4, right, 39),
+      land(i * 2 + 3, right - 64, 150),
+      land(i * 2 + 6, right, 261),
+    ]
+  }).flat()
+}
+
 /** Every tile on the map, painted once when the app loads. */
-export const TILES = buildTiles()
+export const TILES = [...buildTiles(), ...buildExtraTiles()]
