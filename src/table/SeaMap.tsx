@@ -1,5 +1,6 @@
 import { memo } from 'react'
-import { RAIDERS, crewAt, type Figure } from '../art/crew'
+import { Barbarian, Flame, SmokePuff } from '../art/pieces'
+import { RAIDERS, crewAt } from '../art/crew'
 import { TILES, type Tile } from '../art/tiles'
 import { shipText } from '../game/text'
 import type { Roll } from '../game/types'
@@ -90,15 +91,6 @@ function Route({ space }: { space: number }) {
   )
 }
 
-/** One swaying or jumping figure. */
-function Barbarian({ figure }: { figure: Figure }) {
-  return (
-    <g style={{ animation: figure.animation }}>
-      <path d={figure.path} fill="#060505" />
-    </g>
-  )
-}
-
 /** Smoke and flames over the town after a landing. */
 function BurningTown() {
   return (
@@ -106,22 +98,14 @@ function BurningTown() {
       {SMOKE.map(([x, y, scale], i) => (
         <g key={i} transform={`translate(${x} ${y}) scale(${scale})`}>
           <g style={{ animation: `smoke ${2.4 + i * 0.5}s ease-in-out infinite alternate` }}>
-            <path
-              d="M-14 0a14 14 0 0 1 8 -17a15 15 0 0 1 25 5a11 11 0 0 1 -3 20h-20a10 10 0 0 1 -10 -8z"
-              fill="#1c1513"
-              fillOpacity={0.62 - i * 0.12}
-            />
+            <SmokePuff color="#1c1513" opacity={0.62 - i * 0.12} />
           </g>
         </g>
       ))}
       {FIRES.map(([x, y, scale], i) => (
         <g key={i} transform={`translate(${x} ${y}) scale(${scale})`}>
           <g style={{ animation: `flick ${0.24 + i * 0.04}s ease-in-out infinite alternate` }}>
-            <path
-              d="M0 0C-12 -3 -12 -15 -5 -22C-4 -17 -2 -16 -1 -19C-1 -27 2 -33 6 -37C6 -28 13 -22 12 -12C11 -4 6 0 0 0Z"
-              fill="#e2571b"
-            />
-            <path d="M1 0C-6 -2 -6 -10 -1 -14C0 -11 2 -12 3 -19C7 -14 9 -3 1 0Z" fill="#ffd257" />
+            <Flame />
           </g>
         </g>
       ))}

@@ -1,8 +1,6 @@
 import type { RandomInt } from '../game/types'
 import { seeded } from '../seeded'
-
-/** One painted path: outline, fill, stroke color and stroke width. */
-export type Shape = { d: string; f: string; s: string; w: number }
+import { P, type Shape } from './shape'
 
 /** One hex tile on the map. */
 export type Tile = { at: string; fill: string; art: Shape[] }
@@ -10,7 +8,6 @@ export type Tile = { at: string; fill: string; art: Shape[] }
 type Terrain = 'sea' | 'forest' | 'rock' | 'field' | 'pasture' | 'clay' | 'town'
 
 // The artwork below is copied from the prototype, short names and all.
-const P = (d: string, f = 'none', s = 'none', w = 0): Shape => ({ d, f, s, w })
 /** The item at a repeating position in a list. */
 const cycle = <T,>(list: T[], i: number) => list[i % list.length] as T
 const terrain: Record<Terrain, (q: RandomInt) => Shape[]> = {
