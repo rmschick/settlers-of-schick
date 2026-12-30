@@ -42,6 +42,8 @@ function expectCalm(pictures: Picture[], limit: number) {
 
 test.describe('flashing', () => {
   test.describe.configure({ timeout: 240_000 })
+  // Taking hundreds of pictures in WebKit takes GitHub's machine over ten minutes. Run it on your own computer.
+  test.skip(({ browserName }) => browserName === 'webkit' && Boolean(process.env.CI), 'Too slow in WebKit on CI')
 
   // The whole raid, in parts that run side by side. They overlap, because each needs a second to fill its count.
   for (const [from, to] of [[0, 3.4], [2.2, 5.6], [4.4, 7.8], [6.6, 10.5]] as const) {
