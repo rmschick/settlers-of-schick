@@ -5,6 +5,7 @@
  * Then --room runs out, which shrinks spacing and text a little.
  * Last, --tight runs out, which shrinks the total and dice.
  * With enough height, every size is the one from the approved prototype.
+ * On windows larger than 1280 x 860, the last block grows everything but the header and history track.
  */
 
 /* Stacked: phones and tall, narrow windows. */
@@ -12,7 +13,8 @@
   --room: clamp(0px, 100svh - 700px, 130px);
   --tight: clamp(0px, 100svh - 540px, 100px);
 
-  --map-full: calc(100vw * 300 / 1280);
+  /* The picture's full height at this width, held to about a third of a large window. */
+  --map-full: min(100vw * 300 / 1280, max(300px, 100svh * 300 / 860));
   --map-min: min(var(--map-full), 60px + var(--tight) * 0.2 + var(--room) * 1.2);
   --play-wrap: wrap;
 
@@ -34,6 +36,15 @@
   --die-size: min(clamp(84px, 10.6vw, 140px), 72px + var(--tight) * 0.12 + var(--room) * 0.4308);
   --total-size: min(clamp(104px, 12.5vw, 164px), 64px + var(--tight) * 0.24 + var(--room) * 0.5846);
   --total-width: clamp(120px, 15vw, 190px);
+
+  --play-gap: clamp(24px, 4vw, 52px);
+  --felt-side: clamp(10px, 2vw, 26px);
+  --dice-gap: clamp(12px, 1.8vw, 26px);
+  --tray-width: 820px;
+  --control-width: 390px;
+  --ships-size: 19px;
+  --roll-size: 25px;
+  --undo-size: 18px;
 }
 
 /* Side by side: laptop and desktop windows, and phones on their side. */
@@ -62,5 +73,38 @@
     --die-size: min(clamp(60px, 10.6vw, 140px), 84px + var(--tight) * 0.4308);
     --total-size: min(clamp(76px, 12.5vw, 164px), 90px + var(--tight) * 0.5692);
     --total-width: clamp(90px, 15vw, 190px);
+  }
+}
+
+/* Larger than 1280 x 860: the table grows with the window, so it reads from further away. */
+@media (min-width: 1280px) and (min-height: 860px) {
+  .app {
+    /* One pixel of the approved design. The tighter of width and height sets it. */
+    --unit: min(100vw / 1280, 100svh / 860);
+
+    --play-pad: calc(28 * var(--unit));
+    --play-gap: min(4vw, 52 * var(--unit));
+    --stack-gap: calc(24 * var(--unit));
+    --tray-pad: min(1.4vw, 18 * var(--unit));
+    --tray-width: calc(820 * var(--unit));
+    --felt-pad: min(3vw, 44 * var(--unit));
+    --felt-side: min(2vw, 26 * var(--unit));
+    --felt-gap: calc(18 * var(--unit));
+
+    --die-size: min(10.6vw, 140 * var(--unit));
+    --dice-gap: min(1.8vw, 26 * var(--unit));
+    --total-size: min(12.5vw, 164 * var(--unit));
+    --total-width: min(15vw, 190 * var(--unit));
+
+    --control-width: calc(390 * var(--unit));
+    --control-gap: calc(18 * var(--unit));
+    --headline-size: calc(28 * var(--unit));
+    --detail-gap: calc(8 * var(--unit));
+    --detail-size: calc(20 * var(--unit));
+    --result-height: calc(122 * var(--unit));
+    --button-height: calc(76 * var(--unit));
+    --roll-size: calc(25 * var(--unit));
+    --undo-size: calc(18 * var(--unit));
+    --ships-size: calc(19 * var(--unit));
   }
 }
