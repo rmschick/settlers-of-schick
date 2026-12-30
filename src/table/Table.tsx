@@ -1,3 +1,4 @@
+import type { Ref } from 'react'
 import { resultText, shipText } from '../game/text'
 import { voyage } from '../game/voyage'
 import type { GameControls } from '../useGame'
@@ -6,8 +7,13 @@ import { SeaMap } from './SeaMap'
 import { Tray } from './Tray'
 import './table.css'
 
+type TableProps = Pick<GameControls, 'game' | 'spin' | 'roll' | 'undo'> & {
+  /** Lets the app move keyboard focus here when a new game starts. */
+  headlineRef: Ref<HTMLHeadingElement>
+}
+
 /** The main screen: map, dice, result, buttons and earlier rolls. */
-export function Table({ game, spin, roll, undo }: GameControls) {
+export function Table({ game, spin, roll, undo, headlineRef }: TableProps) {
   const { history } = game
   const last = history.at(-1)
   const { headline, detail } = spin ? { headline: 'Rolling', detail: '' } : resultText(history)
@@ -20,7 +26,9 @@ export function Table({ game, spin, roll, undo }: GameControls) {
         <Tray last={last} rolls={history.length} spin={spin} />
         <div className="controls">
           <div className="result">
-            <h2>{headline}</h2>
+            <h2 ref={headlineRef} tabIndex={-1}>
+              {headline}
+            </h2>
             <p>{detail}</p>
           </div>
           <div className="buttons">

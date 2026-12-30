@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { roll, undo } from './game/game'
+import { newGame, roll, undo } from './game/game'
 import type { Game, Roll } from './game/types'
 import { prefersReducedMotion } from './motion'
 import { cryptoInt } from './random'
@@ -14,6 +14,8 @@ export type GameControls = {
   spin: Spin | null
   roll: () => void
   undo: () => void
+  /** Ends the current game and starts a fresh one with these numbers and ship die. */
+  start: (nums: number[], evenShip: boolean) => void
 }
 
 /** Holds the game, saves every change, and runs the dice animation. */
@@ -57,5 +59,14 @@ export function useGame(): GameControls {
     setGame(previous)
   }
 
-  return { game, spin, roll: rollDice, undo: undoRoll }
+  const startGame = (nums: number[], evenShip: boolean) => {
+    // A roll may still be tumbling. It belongs to the old game, so it must not land in the new one.
+    clearInterval(timer.current)
+    setSpin(null)
+    const fresh = newGame(nums, evenShip)
+    saveGame(fresh)
+    setGame(fresh)
+  }
+
+  return { game, spin, roll: rollDice, undo: undoRoll, start: startGame }
 }

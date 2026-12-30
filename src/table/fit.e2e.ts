@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { newGame } from '../game/game'
 import type { Game, Roll } from '../game/types'
-import { openWith, rollButton } from './e2e-helpers'
+import { openWith, rollButton } from '../e2e-helpers'
 
 /** A full history track, then the longest result text: a gate and a 7 before the first attack. */
 const LONGEST: Game = {
@@ -9,14 +9,12 @@ const LONGEST: Game = {
   history: [...Array.from({ length: 40 }, (_, i): Roll => [1 + (i % 6), 4, i < 5 ? 'ship' : 'trade']), [3, 4, 'politics']],
 }
 
-/** Stands in for the Table, New game and sound buttons until steps 3 and 4 add them. */
-async function addHeaderButtons(page: Page) {
+/** Stands in for the sound button until step 4 adds it. */
+async function addSoundButton(page: Page) {
   await page.locator('.header').evaluate((header) => {
-    for (const width of [71, 106, 122]) {
-      const button = document.createElement('div')
-      button.style.cssText = `width: ${width}px; height: 44px`
-      header.append(button)
-    }
+    const button = document.createElement('div')
+    button.style.cssText = 'width: 122px; height: 44px'
+    header.append(button)
   })
 }
 
@@ -58,7 +56,7 @@ for (const [width, height] of [[1280, 585], [1366, 650], [1536, 730], [1280, 720
   test(`the whole table fits at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openWith(page, LONGEST)
-    await addHeaderButtons(page)
+    await addSoundButton(page)
     await expect(page.getByText('The robber stays put until the first attack.').first()).toBeInViewport({ ratio: 1 })
     expect(await overflow(page)).toEqual({ down: 0, across: 0 })
     for (const part of ['.header', '.map', '.tray', '.result', '.button-undo', '.ships-left', '.history', '.strip']) {
@@ -74,7 +72,7 @@ for (const [width, height] of [[390, 844], [390, 664], [375, 553], [844, 390]] a
   test(`Roll shows without scrolling on a ${width} x ${height} phone`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openWith(page, LONGEST)
-    await addHeaderButtons(page)
+    await addSoundButton(page)
     await expect(rollButton(page)).toBeInViewport({ ratio: 1 })
     expect((await overflow(page)).across).toBe(0)
     await expectWholeMap(page)

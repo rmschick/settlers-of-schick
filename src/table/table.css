@@ -168,6 +168,10 @@
   line-height: 1.15;
 }
 
+.result h2:focus {
+  outline: none;
+}
+
 .result p {
   margin: var(--detail-gap) 0 0;
   font-size: var(--detail-size);
