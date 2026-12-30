@@ -52,7 +52,9 @@ export function resultText(history: readonly Roll[]): ResultText {
 }
 
 /** How far the barbarians are from landing. */
-export function shipText({ landed, shipsLeft }: Voyage): string {
+export function shipText(current: Voyage): string {
+  if (!current) throw new Error('current is required')
+  const { landed, shipsLeft } = current
   if (landed) return 'The barbarians have landed'
   return `Barbarians land in ${shipsLeft} more ${shipsLeft === 1 ? 'ship' : 'ships'}`
 }
