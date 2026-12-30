@@ -56,10 +56,7 @@ const surprises = (said: string[]) =>
 for (const evenShip of [false, true]) {
   test(`acceptance 7: nothing reveals the deck, ${evenShip ? 'evened out' : 'random'} ship die`, async ({ page }) => {
     const logged: string[] = []
-    page.on('console', (message) => {
-      // The browser reports the missing tab icon until step 5 adds it.
-      if (!message.location().url.endsWith('/favicon.ico')) logged.push(message.text())
-    })
+    page.on('console', (message) => logged.push(message.text()))
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await openWith(page, newGame(undefined, evenShip))
     expect(surprises(await everythingSaid(page))).toEqual([])
