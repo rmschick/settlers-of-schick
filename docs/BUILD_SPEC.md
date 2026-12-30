@@ -115,6 +115,8 @@ Full screen, 10.5 seconds, starts when the seventh ship settles. It closes by it
 | 6.3 s | Second flash and longer shake | Crash |
 | 7.4 s | Castle ablaze | Final horn and trumpet |
 
+Flashing: at most 15% of any 341 x 256 block of a 1024 x 768 window may flash more than 3 times in one second. WCAG 2.3.1 allows 25%. The two shakes are slower than the prototype's for this reason: 0.95 seconds a cycle, one cycle at 3 s and two at 6.3 s.
+
 Framing, at every window size:
 
 - The whole ship, every raider from head to foot, the beach and the whole castle with its flames stay visible between the black bars, even at the end of the slow zoom.
