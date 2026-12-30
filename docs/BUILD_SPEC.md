@@ -108,14 +108,18 @@ Full screen, 10.5 seconds, starts when the seventh ship settles. It closes by it
 
 | Time | Picture | Sound |
 | --- | --- | --- |
-| 0 to 3 s | Ship sails in across a red moon | Two war horn calls, drums building |
+| 0 to 3 s | Ship comes out of the dark and sails in across a red moon | Two war horn calls, drums building |
 | 3 s | Ship hits the beach, flash and shake | Crash |
 | 3.2 to 7.5 s | Sixteen raiders run ashore, fire arrows fly | Trumpets, faster drums |
 | 4.7 s on | The castle catches fire, smoke and embers rise | Fire |
 | 6.3 s | Second flash and longer shake | Crash |
 | 7.4 s | Castle ablaze | Final horn and trumpet |
 
-Flashing: at most 15% of any 341 x 256 block of a 1024 x 768 window may flash more than 3 times in one second. WCAG 2.3.1 allows 25%. The two shakes are slower than the prototype's for this reason: 0.95 seconds a cycle, one cycle at 3 s and two at 6.3 s.
+Flashing, by brightness and by saturated red, as WCAG 2.3.1 defines them:
+
+- At 1024 x 768, less than 15% of any 341 x 256 block may flash more than 3 times in one second. WCAG allows 25%.
+- At 1366 x 650, 1536 x 730 and 1920 x 1080, the same block stays under 25%.
+- Two things differ from the prototype for this reason. The shakes are slower: 0.95 seconds a cycle, one cycle at 3 s and two at 6.3 s. The ship starts half as far away and fades in.
 
 Framing, at every window size:
 
